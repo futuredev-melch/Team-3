@@ -1,9 +1,11 @@
 Charlie Tapayan
 - Represent roads, evacuation points, and shelters as a graph; implement BFS and DFS.
-Kaye
+
+Kaye Book
 - Use a heuristic route recommendation based on documented distance or risk values.
 - Use a priority queue for urgent requests, a queue for shelter intake, and a stack for reversing the latest assignment.
-Melch
+
+Melch De La Cerna
 - Use a custom linked list for household movement history and a BST for household IDs.
 - Implement all required sorting and searching algorithms for requests and shelter records.
 
