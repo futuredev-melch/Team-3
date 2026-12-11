@@ -1,0 +1,6 @@
+road_record_id,barangay,infrastructure_type,reported_status,date_reported_passable,time_reported_passable,previous_status_time,source
+RD001,Banilad,Road,Passable to all types of vehicles,2025-08-16,03:00,Previously not passable at 01:00,"NDRRMC Initial Report, Aug 16 2025"
+RD002,Looc,Road,Passable to all types of vehicles,2025-08-16,03:00,Previously not passable at 01:00,"NDRRMC Initial Report, Aug 16 2025"
+RD003,Subangdaku,Road,Passable to all types of vehicles,2025-08-16,03:00,Previously not passable at 23:40 on Aug 15,"NDRRMC Initial Report, Aug 16 2025"
+RD004,Tipolo,Road,Passable to all types of vehicles,2025-08-16,03:00,Previously not passable at 23:40 on Aug 15,"NDRRMC Initial Report, Aug 16 2025"
+RD005,Umapad,Road,Passable to all types of vehicles,2025-08-16,03:00,Previously not passable at 23:40 on Aug 15,"NDRRMC Initial Report, Aug 16 2025"

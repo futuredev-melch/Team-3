@@ -1,0 +1,5 @@
+shelter_id,name,barangay,capacity,current_occupancy,data_status,data_note
+SH001,Umapad Elementary School,Umapad,,,SIMULATED - verify with Mandaue CDRRMO,Capacity and occupancy are placeholders; not official
+SH002,Tabok National High School,Tabok,,,SIMULATED - verify with Mandaue CDRRMO,Capacity and occupancy are placeholders; not official
+SH003,Maguikay National High School,Maguikay,,,SIMULATED - verify with Mandaue CDRRMO,NDRRMC report mentions health personnel deployment here; this does not independently confirm official shelter status or capacity
+SH004,Tingub National High School,Tingub,,,SIMULATED - verify with Mandaue CDRRMO,NDRRMC report mentions health personnel deployment here; this does not independently confirm official shelter status or capacity
