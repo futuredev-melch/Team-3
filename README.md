@@ -1,30 +1,35 @@
-Charlie Tapayan
-- Represent roads, evacuation points, and shelters as a graph; implement BFS and DFS.
+## Data Storage Strategy
 
-Kaye Book
-- Use a heuristic route recommendation based on documented distance or risk values.
-- Use a priority queue for urgent requests, a queue for shelter intake, and a stack for reversing the latest assignment.
+### Arrays
 
-Melch De La Cerna
-- Use a custom linked list for household movement history and a BST for household IDs.
-- Implement all required sorting and searching algorithms for requests and shelter records.
+Arrays will be used for:
+- Fixed-size data collections.
+- Sorting algorithm benchmark datasets.
+- Temporary copies of records for algorithm comparisons.
 
-Data Structures
-- Arrays and ArrayList
-- Custom Linked List
-- Custom Stack
-- Custom Queue
-- Custom Heap
-- Custom Binary Search Tree
-- Java PriorityQueue with a Comparator 
-- Graph
+### ArrayList
 
-Algorithms
-- Bubble
-- Selection 
-- Insertion
-- Merge 
-- Quick Sort
-- Sequential Search
-- Iterative Binary Search
-- Recursive Binary Search
+ArrayList will be used for:
+- Household records.
+- Evacuation requests.
+- Shelter records.
+- Location records.
+- Road records.
+
+ArrayList is appropriate for these records because the system
+needs to support adding, retrieving, and removing records
+dynamically.
+
+### Custom Data Structures
+
+The system will also implement the required custom structures:
+
+- Custom Linked List: Household movement history.
+- Custom Stack: Reversing the latest shelter assignment.
+- Custom Queue: Shelter intake processing.
+- Custom Heap: Priority-based processing.
+- Binary Search Tree: Household ID indexing.
+
+Java PriorityQueue will also be used for urgent evacuation
+requests with a Comparator.
+
