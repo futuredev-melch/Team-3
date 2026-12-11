@@ -1,0 +1,4 @@
+record_id,disaster_type,incident_or_period,location,affected_barangays,affected_families,affected_persons,evacuation_centers_or_served_families,served_families_or_inside_ec_families,served_persons_or_inside_ec_persons,source,data_note
+FLOOD_AUG2025_NDRRMC,Southwest Monsoon flooding,2025-08-15,Mandaue City,6,1115,2904,4,741,2972,NDRRMC Initial Report issued 2025-08-16,Report table's citywide totals; barangay-level row values are in separate file
+FLOOD_AUG2025_DSWD,Flooding incidents due to Southwest Monsoon,2025-08-15,Mandaue City,4,560,2333,4,560,2333,DSWD DROMIC Report #1 as of 2025-08-17 6AM,Different report and reporting cutoff; do not combine with NDRRMC snapshot
+TINO_2025_DSWD,Typhoon Tino (Kalmaegi),2025-11-02 to 2025-12-07,Mandaue City,27,42279,167598,,,,DSWD DROMIC Report #52 as of 2025-12-07 6PM,Citywide cumulative affected population; not barangay-level evacuation requests

@@ -1,0 +1,10 @@
+edge_id,start_node,end_node,distance_km,risk_level,accessible,data_status
+E001,Umapad,Tipolo,2.4,LOW,YES,SIMULATED
+E002,Tipolo,Maguikay,2.1,MEDIUM,YES,SIMULATED
+E003,Maguikay,Tabok,1.8,LOW,YES,SIMULATED
+E004,Tabok,Tingub,2.7,MEDIUM,YES,SIMULATED
+E005,Umapad,Paknaan,1.9,HIGH,NO,SIMULATED
+E006,Paknaan,Canduman,3.2,MEDIUM,YES,SIMULATED
+E007,Canduman,Tingub,2.5,LOW,YES,SIMULATED
+E008,Tipolo,Tabok,2.9,HIGH,NO,SIMULATED
+E009,Maguikay,Canduman,3.0,MEDIUM,YES,SIMULATED
