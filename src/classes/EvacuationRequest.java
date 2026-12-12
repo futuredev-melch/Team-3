@@ -4,46 +4,55 @@ package classes;
 import enums.DisasterType;
 import enums.UrgencyLevel;
 import enums.RequestStatus;
-import java.time.LocalDateTime;
 
 public class EvacuationRequest {
 
-    // Request information
     private String requestId;
     private String householdId;
+    private String barangay;
     private DisasterType disasterType;
-    private UrgencyLevel urgencyLevel;
-    private RequestStatus status;
-    private LocalDateTime requestTime;
+    private UrgencyLevel urgency;
+    private RequestStatus requestStatus;
+    private String dataStatus;
 
-    // Constructor
     public EvacuationRequest(
             String requestId,
             String householdId,
+            String barangay,
             DisasterType disasterType,
-            UrgencyLevel urgencyLevel) {
+            UrgencyLevel urgency,
+            RequestStatus requestStatus,
+            String dataStatus) {
 
         if (requestId == null || requestId.trim().isEmpty()) {
-            throw new IllegalArgumentException("Request ID is required.");
+            throw new IllegalArgumentException("Request ID cannot be empty.");
         }
 
         if (householdId == null || householdId.trim().isEmpty()) {
-            throw new IllegalArgumentException("Household ID is required.");
+            throw new IllegalArgumentException("Household ID cannot be empty.");
         }
 
-        if (disasterType == null || urgencyLevel == null) {
-            throw new IllegalArgumentException("Disaster type and urgency are required.");
+        if (barangay == null || barangay.trim().isEmpty()) {
+            throw new IllegalArgumentException("Barangay cannot be empty.");
+        }
+
+        if (disasterType == null || urgency == null || requestStatus == null) {
+            throw new IllegalArgumentException("Disaster type, urgency, and status are required.");
+        }
+
+        if (dataStatus == null || dataStatus.trim().isEmpty()) {
+            throw new IllegalArgumentException("Data status cannot be empty.");
         }
 
         this.requestId = requestId;
         this.householdId = householdId;
+        this.barangay = barangay;
         this.disasterType = disasterType;
-        this.urgencyLevel = urgencyLevel;
-        this.status = RequestStatus.PENDING;
-        this.requestTime = LocalDateTime.now();
+        this.urgency = urgency;
+        this.requestStatus = requestStatus;
+        this.dataStatus = dataStatus;
     }
 
-    // Getters
     public String getRequestId() {
         return requestId;
     }
@@ -52,39 +61,43 @@ public class EvacuationRequest {
         return householdId;
     }
 
+    public String getBarangay() {
+        return barangay;
+    }
+
     public DisasterType getDisasterType() {
         return disasterType;
     }
 
-    public UrgencyLevel getUrgencyLevel() {
-        return urgencyLevel;
+    public UrgencyLevel getUrgency() {
+        return urgency;
     }
 
-    public RequestStatus getStatus() {
-        return status;
+    public RequestStatus getRequestStatus() {
+        return requestStatus;
     }
 
-    public LocalDateTime getRequestTime() {
-        return requestTime;
+    public String getDataStatus() {
+        return dataStatus;
     }
 
-    // Setter
-    public void setStatus(RequestStatus status) {
-        if (status == null) {
-            throw new IllegalArgumentException("Status cannot be null.");
+    public void setRequestStatus(RequestStatus requestStatus) {
+        if (requestStatus == null) {
+            throw new IllegalArgumentException("Request status cannot be null.");
         }
 
-        this.status = status;
+        this.requestStatus = requestStatus;
     }
 
-    // Display request information
     @Override
     public String toString() {
-        return "Request ID: " + requestId +
-               "\nHousehold ID: " + householdId +
-               "\nDisaster Type: " + disasterType +
-               "\nUrgency Level: " + urgencyLevel +
-               "\nStatus: " + status +
-               "\nRequest Time: " + requestTime;
+        return "EVACUATION REQUEST INFORMATION\n" +
+                "Request ID     : " + requestId + "\n" +
+                "Household ID   : " + householdId + "\n" +
+                "Barangay       : " + barangay + "\n" +
+                "Disaster Type  : " + disasterType + "\n" +
+                "Urgency        : " + urgency + "\n" +
+                "Request Status : " + requestStatus + "\n" +
+                "Data Status    : " + dataStatus;
     }
 }
