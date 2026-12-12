@@ -11,6 +11,7 @@ import classes.Road;
 import enums.DisasterType;
 import enums.UrgencyLevel;
 import enums.LocationType;
+import enums.RequestStatus;
 
 public class Main {
 
@@ -43,9 +44,13 @@ public class Main {
         ArrayList<EvacuationRequest> requests = new ArrayList<>();
 
         requests.add(new EvacuationRequest(
-                "REQ001", "HH001",
+                "REQ001",
+                "HH001",
+                "Umapad",
                 DisasterType.FLOOD,
-                UrgencyLevel.CRITICAL));
+                UrgencyLevel.HIGH,
+                RequestStatus.PENDING,
+                "SIMULATED"));
 
         // Create shelters
         ArrayList<Shelter> shelters = new ArrayList<>();
