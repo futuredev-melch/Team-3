@@ -55,9 +55,15 @@ public class Main {
         // Create shelters
         ArrayList<Shelter> shelters = new ArrayList<>();
 
-        shelters.add(new Shelter(
-                "SH001", "Community Shelter A",
-                "LOC004", 100));
+shelters.add(new Shelter(
+        "SH001",
+        "Community Shelter A",
+        "Subangdaku",
+        100,
+        0,
+        "SIMULATED",
+        "Temporary test record. Capacity and occupancy are not verified."
+));
 
         // Create locations
         ArrayList<Location> locations = new ArrayList<>();
@@ -73,9 +79,14 @@ public class Main {
         // Create roads
         ArrayList<Road> roads = new ArrayList<>();
 
-        roads.add(new Road(
-                "RD001", "LOC001", "LOC004",
-                1.2, 20.0, true));
+roads.add(new Road(
+        "E001",
+        "Umapad",
+        "Tipolo",
+        2.4,
+        "LOW",
+        true,
+        "SIMULATED"));
 
         // Display households
         System.out.println("\n--- HOUSEHOLDS ---");
@@ -92,7 +103,26 @@ public class Main {
             System.out.println(r);
             System.out.println();
         }
+        System.out.println("--- REQUEST VALIDATION TEST ---");
 
+for (EvacuationRequest request : requests) {
+
+    boolean householdExists = false;
+
+    for (Household household : households) {
+        if (household.getHouseholdId()
+                .equals(request.getHouseholdId())) {
+            householdExists = true;
+            break;
+        }
+    }
+
+    System.out.println(
+            request.getRequestId()
+            + " household exists: "
+            + householdExists
+    );
+}
         // Display shelters
         System.out.println("--- SHELTERS ---");
 
@@ -125,8 +155,8 @@ public class Main {
         boolean assigned = shelter.addOccupants(5);
 
         System.out.println("Assignment successful: " + assigned);
-        System.out.println("Occupied slots: "
-                + shelter.getOccupiedSlots());
+System.out.println("Occupied slots: "
+        + shelter.getCurrentOccupancy());
         System.out.println("Available slots: "
                 + shelter.getAvailableSlots());
 

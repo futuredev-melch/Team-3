@@ -12,21 +12,30 @@ public class Location {
     private LocationType locationType;
 
     // Constructor
-    public Location(String locationId,
-                    String locationName,
-                    String barangay,
-                    LocationType locationType) {
+    public Location(
+            String locationId,
+            String locationName,
+            String barangay,
+            LocationType locationType) {
 
         if (locationId == null || locationId.trim().isEmpty()) {
-            throw new IllegalArgumentException("Location ID is required.");
+            throw new IllegalArgumentException(
+                    "Location ID is required.");
         }
 
         if (locationName == null || locationName.trim().isEmpty()) {
-            throw new IllegalArgumentException("Location name is required.");
+            throw new IllegalArgumentException(
+                    "Location name is required.");
+        }
+
+        if (barangay == null || barangay.trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Barangay is required.");
         }
 
         if (locationType == null) {
-            throw new IllegalArgumentException("Location type is required.");
+            throw new IllegalArgumentException(
+                    "Location type is required.");
         }
 
         this.locationId = locationId;
@@ -52,12 +61,24 @@ public class Location {
         return locationType;
     }
 
+    // Update location type
+    public void setLocationType(LocationType locationType) {
+
+        if (locationType == null) {
+            throw new IllegalArgumentException(
+                    "Location type cannot be null.");
+        }
+
+        this.locationType = locationType;
+    }
+
     // Display location information
     @Override
     public String toString() {
-        return "Location ID: " + locationId +
-               "\nLocation Name: " + locationName +
-               "\nBarangay: " + barangay +
-               "\nLocation Type: " + locationType;
+        return "LOCATION INFORMATION\n" +
+               "Location ID   : " + locationId + "\n" +
+               "Location Name : " + locationName + "\n" +
+               "Barangay      : " + barangay + "\n" +
+               "Location Type : " + locationType;
     }
 }

@@ -41,9 +41,17 @@ public class EvacuationGraphTest {
         graph.addLocation(new Location(id, id, id, LocationType.BARANGAY));
     }
 
-    static void addRoad(EvacuationGraph graph, String id, String from, String to, boolean passable) {
-        graph.addRoad(new Road(id, from, to, 1.0, 25, passable));
-    }
+static void addRoad(EvacuationGraph graph, String id, String from, String to, boolean accessible) {
+    graph.addRoad(new Road(
+            id,
+            from,
+            to,
+            1.0,
+            "LOW",
+            accessible,
+            "SIMULATED"
+    ));
+}
 
     // A - B - C - D in a line, plus A - E
     static EvacuationGraph lineGraph() {

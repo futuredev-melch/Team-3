@@ -8,16 +8,19 @@ public class Road {
     private String startLocationId;
     private String endLocationId;
     private double distanceKm;
-    private double riskScore;
-    private boolean passable;
+    private String riskLevel;
+    private boolean accessible;
+    private String dataStatus;
 
     // Constructor
-    public Road(String roadId,
-                String startLocationId,
-                String endLocationId,
-                double distanceKm,
-                double riskScore,
-                boolean passable) {
+    public Road(
+            String roadId,
+            String startLocationId,
+            String endLocationId,
+            double distanceKm,
+            String riskLevel,
+            boolean accessible,
+            String dataStatus) {
 
         if (roadId == null || roadId.trim().isEmpty()) {
             throw new IllegalArgumentException("Road ID is required.");
@@ -25,27 +28,38 @@ public class Road {
 
         if (startLocationId == null || startLocationId.trim().isEmpty()
                 || endLocationId == null || endLocationId.trim().isEmpty()) {
-            throw new IllegalArgumentException("Location IDs are required.");
+            throw new IllegalArgumentException("Road nodes are required.");
         }
 
         if (startLocationId.equals(endLocationId)) {
-            throw new IllegalArgumentException("Road must connect two different locations.");
+            throw new IllegalArgumentException(
+                    "Road must connect two different locations.");
         }
 
         if (distanceKm <= 0) {
-            throw new IllegalArgumentException("Distance must be greater than zero.");
+            throw new IllegalArgumentException(
+                    "Distance must be greater than zero.");
         }
 
-        if (riskScore < 0 || riskScore > 100) {
-            throw new IllegalArgumentException("Risk score must be between 0 and 100.");
+        if (riskLevel == null ||
+                !(riskLevel.equals("LOW")
+                || riskLevel.equals("MEDIUM")
+                || riskLevel.equals("HIGH"))) {
+            throw new IllegalArgumentException(
+                    "Risk level must be LOW, MEDIUM, or HIGH.");
+        }
+
+        if (dataStatus == null || dataStatus.trim().isEmpty()) {
+            throw new IllegalArgumentException("Data status is required.");
         }
 
         this.roadId = roadId;
         this.startLocationId = startLocationId;
         this.endLocationId = endLocationId;
         this.distanceKm = distanceKm;
-        this.riskScore = riskScore;
-        this.passable = passable;
+        this.riskLevel = riskLevel;
+        this.accessible = accessible;
+        this.dataStatus = dataStatus;
     }
 
     // Getters
@@ -65,27 +79,43 @@ public class Road {
         return distanceKm;
     }
 
-    public double getRiskScore() {
-        return riskScore;
+    public String getRiskLevel() {
+        return riskLevel;
     }
 
+    public boolean isAccessible() {
+        return accessible;
+    }
+
+    public String getDataStatus() {
+        return dataStatus;
+    }
+
+    // Compatibility method for existing graph code
     public boolean isPassable() {
-        return passable;
+        return accessible;
     }
 
-    // Update road passability
+    // Update accessibility
+    public void setAccessible(boolean accessible) {
+        this.accessible = accessible;
+    }
+
+    // Compatibility method for existing graph code
     public void setPassable(boolean passable) {
-        this.passable = passable;
+        this.accessible = passable;
     }
 
     // Display road information
     @Override
     public String toString() {
-        return "Road ID: " + roadId +
-               "\nStarting Location: " + startLocationId +
-               "\nEnding Location: " + endLocationId +
-               "\nDistance: " + distanceKm + " km" +
-               "\nRisk Score: " + riskScore +
-               "\nPassable: " + passable;
+        return "ROAD INFORMATION\n" +
+               "Road ID       : " + roadId + "\n" +
+               "Starting Node : " + startLocationId + "\n" +
+               "Ending Node   : " + endLocationId + "\n" +
+               "Distance      : " + distanceKm + " km\n" +
+               "Risk Level    : " + riskLevel + "\n" +
+               "Accessible    : " + accessible + "\n" +
+               "Data Status   : " + dataStatus;
     }
 }

@@ -5,39 +5,62 @@ public class Shelter {
 
     // Shelter information
     private String shelterId;
-    private String shelterName;
-    private String locationId;
-    private int capacity;
-    private int occupiedSlots;
+    private String name;
+    private String barangay;
+    private Integer capacity;
+    private Integer currentOccupancy;
+    private String dataStatus;
+    private String dataNote;
     private boolean available;
 
     // Constructor
-    public Shelter(String shelterId,
-                   String shelterName,
-                   String locationId,
-                   int capacity) {
+    public Shelter(
+            String shelterId,
+            String name,
+            String barangay,
+            Integer capacity,
+            Integer currentOccupancy,
+            String dataStatus,
+            String dataNote) {
 
         if (shelterId == null || shelterId.trim().isEmpty()) {
             throw new IllegalArgumentException("Shelter ID is required.");
         }
 
-        if (shelterName == null || shelterName.trim().isEmpty()) {
+        if (name == null || name.trim().isEmpty()) {
             throw new IllegalArgumentException("Shelter name is required.");
         }
 
-        if (locationId == null || locationId.trim().isEmpty()) {
-            throw new IllegalArgumentException("Location ID is required.");
+        if (barangay == null || barangay.trim().isEmpty()) {
+            throw new IllegalArgumentException("Barangay is required.");
         }
 
-        if (capacity <= 0) {
-            throw new IllegalArgumentException("Capacity must be greater than zero.");
+        if (capacity != null && capacity < 0) {
+            throw new IllegalArgumentException("Capacity cannot be negative.");
+        }
+
+        if (currentOccupancy != null && currentOccupancy < 0) {
+            throw new IllegalArgumentException("Occupancy cannot be negative.");
+        }
+
+        if (capacity != null && currentOccupancy != null
+                && currentOccupancy > capacity) {
+            throw new IllegalArgumentException(
+                    "Occupancy cannot exceed capacity.");
+        }
+
+        if (dataStatus == null || dataStatus.trim().isEmpty()) {
+            throw new IllegalArgumentException("Data status is required.");
         }
 
         this.shelterId = shelterId;
-        this.shelterName = shelterName;
-        this.locationId = locationId;
+        this.name = name;
+        this.barangay = barangay;
         this.capacity = capacity;
-        this.occupiedSlots = 0;
+        this.currentOccupancy = currentOccupancy;
+        this.dataStatus = dataStatus;
+        this.dataNote = dataNote;
+
         this.available = true;
     }
 
@@ -46,66 +69,91 @@ public class Shelter {
         return shelterId;
     }
 
-    public String getShelterName() {
-        return shelterName;
+    public String getName() {
+        return name;
     }
 
-    public String getLocationId() {
-        return locationId;
+    public String getBarangay() {
+        return barangay;
     }
 
-    public int getCapacity() {
+    public Integer getCapacity() {
         return capacity;
     }
 
-    public int getOccupiedSlots() {
-        return occupiedSlots;
+    public Integer getCurrentOccupancy() {
+        return currentOccupancy;
     }
 
-    public int getAvailableSlots() {
-        return capacity - occupiedSlots;
+    public String getDataStatus() {
+        return dataStatus;
+    }
+
+    public String getDataNote() {
+        return dataNote;
+    }
+
+    public Integer getAvailableSlots() {
+        if (capacity == null || currentOccupancy == null) {
+            return null;
+        }
+
+        return capacity - currentOccupancy;
     }
 
     public boolean isAvailable() {
-        return available && getAvailableSlots() > 0;
+        Integer availableSlots = getAvailableSlots();
+
+        return available && availableSlots != null && availableSlots > 0;
     }
 
     // Add occupants
     public boolean addOccupants(int members) {
 
-        if (members <= 0 || members > getAvailableSlots() || !available) {
+        Integer availableSlots = getAvailableSlots();
+
+        if (members <= 0 || availableSlots == null
+                || members > availableSlots || !available) {
             return false;
         }
 
-        occupiedSlots += members;
+        currentOccupancy += members;
         return true;
     }
 
     // Remove occupants
     public boolean removeOccupants(int members) {
 
-        if (members <= 0 || members > occupiedSlots) {
+        if (members <= 0 || currentOccupancy == null
+                || members > currentOccupancy) {
             return false;
         }
 
-        occupiedSlots -= members;
+        currentOccupancy -= members;
         return true;
     }
 
-    // Update shelter availability
+    // Update availability
     public void setAvailable(boolean available) {
         this.available = available;
     }
 
-    // Display shelter information
     @Override
     public String toString() {
-        return "Shelter ID: " + shelterId +
-               "\nShelter Name: " + shelterName +
-               "\nLocation ID: " + locationId +
-               "\nCapacity: " + capacity +
-               "\nOccupied Slots: " + occupiedSlots +
-               "\nAvailable Slots: " + getAvailableSlots() +
-               "\nAvailable: " + isAvailable();
+        return "SHELTER INFORMATION\n" +
+               "Shelter ID        : " + shelterId + "\n" +
+               "Name              : " + name + "\n" +
+               "Barangay          : " + barangay + "\n" +
+               "Capacity          : " +
+                    (capacity == null ? "Unknown" : capacity) + "\n" +
+               "Current Occupancy : " +
+                    (currentOccupancy == null ? "Unknown" : currentOccupancy) + "\n" +
+               "Available Slots   : " +
+                    (getAvailableSlots() == null ? "Unknown" : getAvailableSlots()) + "\n" +
+               "Data Status       : " + dataStatus + "\n" +
+               "Data Note         : " +
+                    (dataNote == null || dataNote.trim().isEmpty()
+                        ? "None" : dataNote) + "\n" +
+               "Available         : " + isAvailable();
     }
 }
