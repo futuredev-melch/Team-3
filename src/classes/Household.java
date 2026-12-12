@@ -5,38 +5,57 @@ public class Household {
 
     // Household information
     private String householdId;
-    private String headOfFamily;
     private String barangay;
-    private String currentLocationId;
-    private int numberOfMembers;
-    private String contactNumber;
+    private int familyMembers;
+    private int vulnerableMembers;
+    private String fictionalZoneCode;
+    private String dataStatus;
 
     // Constructor
-    public Household(String householdId,
-                     String headOfFamily,
-                     String barangay,
-                     String currentLocationId,
-                     int numberOfMembers,
-                     String contactNumber) {
+    public Household(
+            String householdId,
+            String barangay,
+            int familyMembers,
+            int vulnerableMembers,
+            String fictionalZoneCode,
+            String dataStatus) {
 
         if (householdId == null || householdId.trim().isEmpty()) {
             throw new IllegalArgumentException("Household ID is required.");
         }
 
-        if (headOfFamily == null || headOfFamily.trim().isEmpty()) {
-            throw new IllegalArgumentException("Head of family is required.");
+        if (barangay == null || barangay.trim().isEmpty()) {
+            throw new IllegalArgumentException("Barangay is required.");
         }
 
-        if (numberOfMembers <= 0) {
-            throw new IllegalArgumentException("Number of members must be greater than zero.");
+        if (familyMembers <= 0) {
+            throw new IllegalArgumentException(
+                    "Family members must be greater than zero.");
+        }
+
+        if (vulnerableMembers < 0 ||
+                vulnerableMembers > familyMembers) {
+            throw new IllegalArgumentException(
+                    "Invalid number of vulnerable members.");
+        }
+
+        if (fictionalZoneCode == null ||
+                fictionalZoneCode.trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Fictional zone code is required.");
+        }
+
+        if (dataStatus == null || dataStatus.trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Data status is required.");
         }
 
         this.householdId = householdId;
-        this.headOfFamily = headOfFamily;
         this.barangay = barangay;
-        this.currentLocationId = currentLocationId;
-        this.numberOfMembers = numberOfMembers;
-        this.contactNumber = contactNumber;
+        this.familyMembers = familyMembers;
+        this.vulnerableMembers = vulnerableMembers;
+        this.fictionalZoneCode = fictionalZoneCode;
+        this.dataStatus = dataStatus;
     }
 
     // Getters
@@ -44,50 +63,47 @@ public class Household {
         return householdId;
     }
 
-    public String getHeadOfFamily() {
-        return headOfFamily;
-    }
-
     public String getBarangay() {
         return barangay;
     }
 
-    public String getCurrentLocationId() {
-        return currentLocationId;
+    public int getFamilyMembers() {
+        return familyMembers;
     }
 
-    public int getNumberOfMembers() {
-        return numberOfMembers;
+    public int getVulnerableMembers() {
+        return vulnerableMembers;
     }
 
-    public String getContactNumber() {
-        return contactNumber;
+    public String getFictionalZoneCode() {
+        return fictionalZoneCode;
     }
 
-    // Setters
-    public void setCurrentLocationId(String currentLocationId) {
-        if (currentLocationId == null || currentLocationId.trim().isEmpty()) {
-            throw new IllegalArgumentException("Location ID is required.");
+    public String getDataStatus() {
+        return dataStatus;
+    }
+
+    // Update vulnerable members
+    public void setVulnerableMembers(int vulnerableMembers) {
+
+        if (vulnerableMembers < 0 ||
+                vulnerableMembers > familyMembers) {
+            throw new IllegalArgumentException(
+                    "Invalid number of vulnerable members.");
         }
 
-        this.currentLocationId = currentLocationId;
-    }
-
-    public void setNumberOfMembers(int numberOfMembers) {
-        if (numberOfMembers <= 0) {
-            throw new IllegalArgumentException("Number of members must be greater than zero.");
-        }
-
-        this.numberOfMembers = numberOfMembers;
+        this.vulnerableMembers = vulnerableMembers;
     }
 
     // Display household information
     @Override
     public String toString() {
-        return "Household ID: " + householdId +
-               "\nHead of Family: " + headOfFamily +
-               "\nBarangay: " + barangay +
-               "\nMembers: " + numberOfMembers +
-               "\nContact: " + contactNumber;
+        return "HOUSEHOLD INFORMATION\n" +
+                "Household ID       : " + householdId + "\n" +
+                "Barangay           : " + barangay + "\n" +
+                "Family Members     : " + familyMembers + "\n" +
+                "Vulnerable Members : " + vulnerableMembers + "\n" +
+                "Fictional Zone     : " + fictionalZoneCode + "\n" +
+                "Data Status        : " + dataStatus;
     }
 }
