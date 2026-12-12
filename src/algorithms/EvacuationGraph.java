@@ -30,6 +30,10 @@ public class EvacuationGraph {
         roads.get(end).add(road);
     }
 
+    public boolean hasLocation(String locationId) {
+        return findIndex(locationId) != -1;
+    }
+
     // BFS: visit the nearest locations first (fewest roads), using a queue
     public ArrayList<String> bfs(String startId) {
         int first = findIndex(startId);
