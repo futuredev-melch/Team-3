@@ -3,6 +3,7 @@ package services;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Collections;
 
 import classes.Household;
 
@@ -39,6 +40,10 @@ public class HouseholdService {
         return null;
     }
 
+    // Get all households
+public List<Household> getAllHouseholds() {
+    return new ArrayList<>(households);
+}
     // Display all households
     public void displayAll() {
 

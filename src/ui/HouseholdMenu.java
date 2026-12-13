@@ -80,11 +80,11 @@ public class HouseholdMenu {
                     pause();
                     break;
 
-                case 7:
-                    HouseholdIDMenu householdIDMenu =
-                            new HouseholdIDMenu(scanner);
-                    householdIDMenu.display();
-                    break;
+case 7:
+    HouseholdIDMenu householdIDMenu =
+            new HouseholdIDMenu(scanner, service);
+    householdIDMenu.display();
+    break;
 
                 case 0:
                     back = true;

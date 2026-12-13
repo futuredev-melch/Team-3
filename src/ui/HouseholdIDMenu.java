@@ -2,6 +2,8 @@
 package ui;
 
 import java.util.Scanner;
+import classes.Household;
+import services.HouseholdService;
 
 import datastructures.BinarySearchTree;
 
@@ -12,17 +14,24 @@ public class HouseholdIDMenu {
     // Independent BST instances
     private final BinarySearchTree iterativeBST;
     private final BinarySearchTree recursiveBST;
+    private final HouseholdService householdService;
 
     private static final String RESET = "\u001B[0m";
     private static final String GREEN = "\u001B[32m";
     private static final String RED = "\u001B[31m";
 
-    public HouseholdIDMenu(Scanner scanner) {
-        this.scanner = scanner;
+public HouseholdIDMenu(
+        Scanner scanner,
+        HouseholdService householdService) {
 
-        iterativeBST = new BinarySearchTree();
-        recursiveBST = new BinarySearchTree();
-    }
+    this.scanner = scanner;
+    this.householdService = householdService;
+
+    iterativeBST = new BinarySearchTree();
+    recursiveBST = new BinarySearchTree();
+
+    loadHouseholdIDs();
+}
 
     public void display() {
 
@@ -71,6 +80,20 @@ public class HouseholdIDMenu {
         }
     }
 
+    // Load existing household IDs into both BST implementations
+private void loadHouseholdIDs() {
+
+    for (Household household : householdService.getAllHouseholds()) {
+
+        iterativeBST.insertIterative(household.getHouseholdId());
+
+        recursiveBST.insertRecursive(household.getHouseholdId());
+    }
+
+    System.out.println(
+            "Loaded " + householdService.getTotalHouseholds()
+            + " household IDs into both BSTs.");
+}
     private void bstOperationsMenu(boolean iterative) {
 
         BinarySearchTree bst = iterative ? iterativeBST : recursiveBST;
