@@ -7,10 +7,12 @@ import java.util.List;
 import java.util.Scanner;
 import algorithms.MergeSort;
 
+import classes.Household;
 import classes.Shelter;
 import classes.ShelterAssignment;
 import services.ShelterService;
 import services.ShelterAssignmentService;
+import services.ShelterIntakeService;
 
 public class ShelterMenu {
 
@@ -25,16 +27,15 @@ public class ShelterMenu {
     private final ShelterService shelterService;
     private final ShelterAssignmentService assignmentService;
 
-    public ShelterMenu(
-            Scanner scanner,
-            ShelterService shelterService,
-            ShelterAssignmentService assignmentService) {
+public ShelterMenu(
+        Scanner scanner,
+        ShelterService shelterService,
+        ShelterAssignmentService assignmentService) {
 
-        this.scanner = scanner;
-        this.shelterService = shelterService;
-        this.assignmentService = assignmentService;
-    }
-
+    this.scanner = scanner;
+    this.shelterService = shelterService;
+    this.assignmentService = assignmentService;
+}
     public void display() {
 
         int choice;
@@ -57,7 +58,7 @@ public class ShelterMenu {
 
             System.out.println(GREEN);
             System.out.println("------------------------------------------------");
-            System.out.println(WHITE + "  [00] Return to Main Menu");
+            System.out.println(WHITE + "  [00] Return to Shelter Management");
             System.out.println(GREEN + "------------------------------------------------" + RESET);
 
             System.out.print(YELLOW + "\n  Enter your choice: " + RESET);
