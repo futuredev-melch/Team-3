@@ -5,12 +5,18 @@ import java.util.Scanner;
 
 import services.MovementHistoryService;
 import services.HouseholdService;
+import services.ShelterService;
+import services.ShelterAssignmentService;
 
 public class MainMenu {
 
     private final Scanner scanner;
     private final MovementHistoryService movementHistoryService;
     private final HouseholdService householdService;
+    private final SortingComparisonMenu sortingComparisonMenu;
+    private final ShelterService shelterService;
+    private final ShelterAssignmentService assignmentService;
+    private final ShelterMenu shelterMenu;
 
     private static final String RESET = "\u001B[0m";
     private static final String GREEN = "\u001B[32m";
@@ -21,6 +27,15 @@ public class MainMenu {
         scanner = new Scanner(System.in);
         movementHistoryService = new MovementHistoryService();
         householdService = new HouseholdService();
+        this.sortingComparisonMenu = new SortingComparisonMenu(scanner);
+        shelterService = new ShelterService();
+
+        assignmentService = new ShelterAssignmentService(shelterService);
+
+        shelterMenu = new ShelterMenu(
+                scanner,
+                shelterService,
+                assignmentService);
     }
 
     public void start() {
@@ -51,8 +66,7 @@ public class MainMenu {
 
                 case "3":
                 case "03":
-                    System.out.println("\nShelter Management is not yet implemented.");
-                    pause();
+                    shelterMenu.display();
                     break;
 
                 case "4":
@@ -69,8 +83,7 @@ public class MainMenu {
 
                 case "6":
                 case "06":
-                    System.out.println("\nData Structures and Algorithms is not yet implemented.");
-                    pause();
+                    sortingComparisonMenu.display();
                     break;
 
                 case "0":
@@ -100,7 +113,7 @@ public class MainMenu {
         System.out.println("  [03] Shelter Management");
         System.out.println("  [04] Movement History");
         System.out.println("  [05] Evacuation Route Recommendation");
-        System.out.println("  [06] Data Structures and Algorithms" + RESET);
+        System.out.println("  [06] Sorting Algorithm Comparison" + RESET);
 
         System.out.println(GREEN);
         System.out.println("\n--------------------------------------------------");
