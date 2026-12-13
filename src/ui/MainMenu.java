@@ -4,9 +4,12 @@ package ui;
 import java.util.Scanner;
 
 import services.MovementHistoryService;
+import services.EvacuationRequestService;
 import services.HouseholdService;
 import services.ShelterService;
 import services.ShelterAssignmentService;
+import services.ShelterIntakeService;
+import services.EvacuationRequestService;
 
 public class MainMenu {
 
@@ -16,7 +19,10 @@ public class MainMenu {
     private final SortingComparisonMenu sortingComparisonMenu;
     private final ShelterService shelterService;
     private final ShelterAssignmentService assignmentService;
-    private final ShelterMenu shelterMenu;
+    private final ShelterIntakeService intakeService;
+    private final ShelterManagementMenu shelterManagementMenu;
+    private final EvacuationRequestService requestService;
+    private final EvacuationRequestMenu requestMenu;
 
     private static final String RESET = "\u001B[0m";
     private static final String GREEN = "\u001B[32m";
@@ -29,13 +35,21 @@ public class MainMenu {
         householdService = new HouseholdService();
         this.sortingComparisonMenu = new SortingComparisonMenu(scanner);
         shelterService = new ShelterService();
-
         assignmentService = new ShelterAssignmentService(shelterService);
 
-        shelterMenu = new ShelterMenu(
+        intakeService = new ShelterIntakeService(householdService, 50);
+
+        shelterManagementMenu = new ShelterManagementMenu(
                 scanner,
                 shelterService,
-                assignmentService);
+                assignmentService,
+                intakeService);
+        requestService = new EvacuationRequestService();
+
+        requestMenu = new EvacuationRequestMenu(
+                scanner,
+                requestService,
+                householdService);
     }
 
     public void start() {
@@ -60,13 +74,12 @@ public class MainMenu {
 
                 case "2":
                 case "02":
-                    System.out.println("\nEvacuation Requests is not yet implemented.");
-                    pause();
+                    requestMenu.display();
                     break;
 
                 case "3":
                 case "03":
-                    shelterMenu.display();
+                    shelterManagementMenu.display();
                     break;
 
                 case "4":
