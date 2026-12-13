@@ -2,6 +2,8 @@
 package datastructures;
 
 import classes.MovementRecord;
+import java.util.ArrayList;
+import java.util.List;
 
 public class CustomLinkedList {
 
@@ -26,7 +28,20 @@ public class CustomLinkedList {
         tail = null;
         size = 0;
     }
+    // Return all movement records as a separate list
+public List<MovementRecord> getAllRecords() {
 
+    List<MovementRecord> records = new ArrayList<>();
+
+    Node current = head;
+
+    while (current != null) {
+        records.add(current.data);
+        current = current.next;
+    }
+
+    return records;
+}
     // Add a movement record at the end of the list.
     public void add(MovementRecord record) {
 
