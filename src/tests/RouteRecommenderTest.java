@@ -278,6 +278,140 @@ public class RouteRecommenderTest {
                 near(RouteRecommender.roadScore(road), 4.0));
     }
 
+    // ---------- Dead end test ----------
+    static void testDeadEndIsSkipped() {
+
+        EvacuationGraph graph = new EvacuationGraph();
+        addPlace(graph, "A");
+        addPlace(graph, "DEAD");
+        addPlace(graph, "B");
+        addShelter(graph, "S");
+        addRoad(graph, "R1", "A", "DEAD", 0.1, "LOW", true);
+        addRoad(graph, "R2", "DEAD", "B", 0.1, "LOW", false); // blocked
+        addRoad(graph, "R3", "A", "S", 5.0, "LOW", true);
+
+        RouteRecommender.Route route =
+                new RouteRecommender(graph).recommendToNearestShelter("A");
+
+        check("Dead end is skipped, shelter still found",
+                route.getPath().equals(Arrays.asList("A", "S")));
+    }
+
+    // ---------- Route evaluation tests ----------
+    static void testRoutesAreRankedBestFirst() {
+
+        EvacuationGraph graph = new EvacuationGraph();
+        addPlace(graph, "A");
+        addPlace(graph, "B");
+        addShelter(graph, "S");
+        addRoad(graph, "R1", "A", "S", 2.0, "HIGH", true); // score 6
+        addRoad(graph, "R2", "A", "B", 2.0, "LOW", true);  // 2
+        addRoad(graph, "R3", "B", "S", 2.0, "LOW", true);  // 2
+
+        java.util.ArrayList<RouteRecommender.Route> ranked =
+                new RouteRecommender(graph).rankRoutesToShelters("A");
+
+        check("Both possible routes are found", ranked.size() == 2);
+        check("Best route is first",
+                ranked.get(0).getPath().equals(Arrays.asList("A", "B", "S")));
+        check("Best route score", near(ranked.get(0).getScore(), 4.0));
+        check("Second route is the riskier one",
+                ranked.get(1).getPath().equals(Arrays.asList("A", "S")));
+        check("Second route score", near(ranked.get(1).getScore(), 6.0));
+    }
+
+    static void testRoutesNeverRevisitPlaces() {
+
+        EvacuationGraph graph = new EvacuationGraph();
+        addPlace(graph, "A");
+        addPlace(graph, "B");
+        addPlace(graph, "C");
+        addShelter(graph, "S");
+        addRoad(graph, "R1", "A", "B", 1.0, "LOW", true);
+        addRoad(graph, "R2", "B", "C", 1.0, "LOW", true);
+        addRoad(graph, "R3", "C", "A", 1.0, "LOW", true);
+        addRoad(graph, "R4", "C", "S", 1.0, "LOW", true);
+        addRoad(graph, "R5", "B", "S", 1.0, "LOW", true);
+
+        boolean repeated = false;
+
+        for (RouteRecommender.Route route :
+                new RouteRecommender(graph).rankRoutesToShelters("A")) {
+
+            java.util.HashSet<String> seen =
+                    new java.util.HashSet<>(route.getPath());
+
+            if (seen.size() != route.getPath().size()) {
+                repeated = true;
+            }
+        }
+
+        check("No route visits a place twice", !repeated);
+    }
+
+    static void testHighestRisk() {
+
+        EvacuationGraph graph = new EvacuationGraph();
+        addPlace(graph, "A");
+        addPlace(graph, "B");
+        addShelter(graph, "S");
+        addRoad(graph, "R1", "A", "B", 1.0, "LOW", true);
+        addRoad(graph, "R2", "B", "S", 1.0, "HIGH", true);
+
+        RouteRecommender recommender = new RouteRecommender(graph);
+
+        check("Highest risk on route is reported",
+                recommender.recommendToNearestShelter("A")
+                        .getHighestRisk().equals("HIGH"));
+
+        check("Road count of route",
+                recommender.recommendToNearestShelter("A")
+                        .getRoadCount() == 2);
+
+        check("Route with no roads has no risk",
+                recommender.recommendToNearestShelter("S")
+                        .getHighestRisk().equals("NONE"));
+    }
+
+    static void testRouteLongerThanLimitIsIgnored() {
+
+        EvacuationGraph graph = new EvacuationGraph();
+
+        // A chain with MAX_ROADS + 1 roads before the shelter.
+        int roads = RouteRecommender.MAX_ROADS + 1;
+
+        for (int i = 0; i < roads; i++) {
+            addPlace(graph, "P" + i);
+        }
+
+        addShelter(graph, "S");
+
+        for (int i = 0; i < roads - 1; i++) {
+            addRoad(graph, "R" + i, "P" + i, "P" + (i + 1),
+                    1.0, "LOW", true);
+        }
+
+        addRoad(graph, "RLAST", "P" + (roads - 1), "S", 1.0, "LOW", true);
+
+        check("Route longer than the road limit is not recommended",
+                new RouteRecommender(graph)
+                        .recommendToNearestShelter("P0") == null);
+
+        check("Same chain works from a closer start",
+                new RouteRecommender(graph)
+                        .recommendToNearestShelter("P1") != null);
+    }
+
+    static void testRankedRoutesWhenNoneExist() {
+
+        EvacuationGraph graph = new EvacuationGraph();
+        addPlace(graph, "A");
+
+        check("No routes gives an empty ranking",
+                new RouteRecommender(graph)
+                        .rankRoutesToShelters("A").isEmpty());
+    }
+
     // ---------- Invalid cases ----------
     static void testInvalidInput() {
 
@@ -303,6 +437,9 @@ public class RouteRecommenderTest {
 
         expectError("Null destination",
                 () -> recommender.recommendTo("A", null));
+
+        expectError("Ranking with unknown start",
+                () -> recommender.rankRoutesToShelters("Nowhere"));
 
         expectError("Unknown start with destination",
                 () -> recommender.recommendTo("Nowhere", "A"));
@@ -334,6 +471,13 @@ public class RouteRecommenderTest {
         testPrintRouteHandlesNull();
 
         testRiskWeights();
+        testDeadEndIsSkipped();
+
+        testRoutesAreRankedBestFirst();
+        testRoutesNeverRevisitPlaces();
+        testHighestRisk();
+        testRouteLongerThanLimitIsIgnored();
+        testRankedRoutesWhenNoneExist();
 
         testInvalidInput();
 
