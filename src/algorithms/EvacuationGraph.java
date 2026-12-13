@@ -168,6 +168,34 @@ public class EvacuationGraph {
         return -1;
     }
 
+    // Display all locations and their connected roads.
+    public void printMap() {
+
+        System.out.println("\n===== EVACUATION GRAPH MAP =====");
+
+        for (int i = 0; i < locations.size(); i++) {
+
+            System.out.print(
+                    locations.get(i).getLocationId() + " -> ");
+
+            for (Road road : roads.get(i)) {
+
+                int next = otherEnd(road, i);
+
+                System.out.print(
+                        locations.get(next).getLocationId());
+
+                if (!road.isAccessible()) {
+                    System.out.print(" [BLOCKED]");
+                }
+
+                System.out.print(" | ");
+            }
+
+            System.out.println();
+        }
+    }
+
     // Temporary test.
     public static void main(String[] args) {
 
@@ -223,6 +251,8 @@ public class EvacuationGraph {
                 3.0, "MEDIUM", true, "SIMULATED"));
 
         System.out.println("========== GRAPH TEST ==========");
+
+        graph.printMap();
 
         System.out.println("BFS: " + graph.bfs("Umapad"));
         System.out.println("DFS: " + graph.dfs("Umapad"));

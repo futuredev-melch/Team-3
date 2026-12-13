@@ -198,7 +198,10 @@ public class GraphLoader {
 
         System.out.println("\n--- EVACUATION GRAPH TEST ---");
 
-        System.out.println("BFS: " + graph.bfs("Umapad"));
+        // Display the graph connections.
+        graph.printMap();
+
+        System.out.println("\nBFS: " + graph.bfs("Umapad"));
         System.out.println("DFS: " + graph.dfs("Umapad"));
     }
 }
