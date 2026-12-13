@@ -2,6 +2,11 @@
 package ui;
 
 import java.util.Scanner;
+import java.io.IOException;
+
+import algorithms.EvacuationGraph;
+import algorithms.GraphLoader;
+import algorithms.RouteRecommender;
 
 import services.MovementHistoryService;
 import services.EvacuationRequestService;
@@ -22,6 +27,9 @@ public class MainMenu {
     private final ShelterManagementMenu shelterManagementMenu;
     private final EvacuationRequestService requestService;
     private final EvacuationRequestMenu requestMenu;
+    private final EvacuationGraph evacuationGraph;
+    private final RouteRecommendationMenu routeRecommendationMenu;
+    private final String routeLoadError;
 
     private static final String RESET = "\u001B[0m";
     private static final String GREEN = "\u001B[32m";
@@ -49,6 +57,41 @@ public class MainMenu {
                 scanner,
                 requestService,
                 householdService);
+
+        evacuationGraph = new EvacuationGraph();
+
+        RouteRecommender loadedRecommender = null;
+        RouteRecommendationMenu loadedMenu = null;
+        String loadingError = null;
+
+        try {
+
+            GraphLoader.loadRoads(
+                    evacuationGraph,
+                    "docs/sample-data/sample_road_graph_SIMULATED.csv");
+
+            GraphLoader.loadShelters(
+                    evacuationGraph,
+                    "docs/sample-data/sample_shelters_SIMULATED.csv");
+
+            loadedRecommender = new RouteRecommender(evacuationGraph);
+
+            loadedMenu = new RouteRecommendationMenu(
+                    scanner,
+                    evacuationGraph,
+                    loadedRecommender);
+
+        } catch (IOException | IllegalArgumentException e) {
+
+            loadingError = e.getMessage();
+
+            System.out.println(
+                    RED + "\nUnable to load evacuation road network: "
+                            + loadingError + RESET);
+        }
+
+        routeRecommendationMenu = loadedMenu;
+        routeLoadError = loadingError;
     }
 
     public void start() {
@@ -89,8 +132,17 @@ public class MainMenu {
 
                 case "5":
                 case "05":
-                    System.out.println("\nEvacuation Route Recommendation is not yet implemented.");
-                    pause();
+
+                    if (routeRecommendationMenu != null) {
+                        routeRecommendationMenu.display();
+                    } else {
+                        System.out.println(RED
+                                + "\nRoute recommendation is unavailable."
+                                + "\nReason: " + routeLoadError
+                                + RESET);
+                        pause();
+                    }
+
                     break;
 
                 case "6":
