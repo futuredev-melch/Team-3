@@ -1,3 +1,4 @@
+
 package algorithms;
 
 import classes.Location;
@@ -6,36 +7,26 @@ import enums.LocationType;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.PriorityQueue;
 
-// Recommends an evacuation route by EVALUATING possible routes.
+// Recommends an evacuation route using A* Search.
 //
-// Steps:
-//   1. Retrieve route information from the graph (locations and roads).
-//   2. Find every possible route from the start to a shelter.
-//      A route never visits the same place twice, and blocked
-//      roads (accessible = false) are never used.
-//   3. Evaluate each route with a HEURISTIC score:
-//          road score  = distance (km) x risk weight
-//          route score = sum of the road scores
-//      Lower is better. A longer but safer route can beat a shorter
-//      but riskier one.
-//   4. Rank the routes in a PriorityQueue (ordered by a Comparator on
-//      the score) and recommend the best one.
-//   5. Display the recommended route and its evaluation values.
+// g(n) = actual score from the starting location
+// h(n) = estimated remaining distance to the destination
+// f(n) = g(n) + h(n)
+//
+// Road score = distance x risk weight.
+// A* explores the location with the lowest estimated total score.
+// Blocked roads are ignored.
+
 public class RouteRecommender {
 
-    // How much each risk level multiplies the distance.
-    // Change these numbers to change how much risk matters.
     public static final double LOW_RISK_WEIGHT = 1.0;
     public static final double MEDIUM_RISK_WEIGHT = 2.0;
     public static final double HIGH_RISK_WEIGHT = 3.0;
 
-    // Routes longer than this many roads are not considered.
-    // This keeps the search small on bigger graphs.
-    public static final int MAX_ROADS = 12;
-
-    // A route and its evaluation values.
+    // Stores a route and its evaluation values.
     public static class Route {
 
         private final ArrayList<String> path;
@@ -43,11 +34,8 @@ public class RouteRecommender {
         private final double score;
         private final String highestRisk;
 
-        Route(
-                ArrayList<String> path,
-                double distanceKm,
-                double score,
-                String highestRisk) {
+        Route(ArrayList<String> path, double distanceKm,
+              double score, String highestRisk) {
 
             this.path = path;
             this.distanceKm = distanceKm;
@@ -55,12 +43,10 @@ public class RouteRecommender {
             this.highestRisk = highestRisk;
         }
 
-        // Location IDs from start to destination.
         public ArrayList<String> getPath() {
             return new ArrayList<>(path);
         }
 
-        // Number of roads on the route.
         public int getRoadCount() {
             return path.size() - 1;
         }
@@ -69,14 +55,26 @@ public class RouteRecommender {
             return distanceKm;
         }
 
-        // The riskiest road on the route: NONE, LOW, MEDIUM or HIGH.
         public String getHighestRisk() {
             return highestRisk;
         }
 
-        // Total heuristic score (lower is better).
         public double getScore() {
             return score;
+        }
+    }
+
+    // A location waiting to be explored by A*.
+    private static class SearchNode {
+
+        int location;
+        double gScore;
+        double fScore;
+
+        SearchNode(int location, double gScore, double fScore) {
+            this.location = location;
+            this.gScore = gScore;
+            this.fScore = fScore;
         }
     }
 
@@ -91,7 +89,7 @@ public class RouteRecommender {
         this.graph = graph;
     }
 
-    // Convert a risk level into its weight.
+    // Converts a risk level into its weight.
     public static double riskWeight(String riskLevel) {
 
         if ("LOW".equals(riskLevel)) {
@@ -110,7 +108,7 @@ public class RouteRecommender {
                 "Risk level must be LOW, MEDIUM, or HIGH.");
     }
 
-    // The heuristic for one road: distance multiplied by risk weight.
+    // Calculates the score of one road.
     public static double roadScore(Road road) {
 
         if (road == null) {
@@ -120,14 +118,12 @@ public class RouteRecommender {
         return road.getDistanceKm() * riskWeight(road.getRiskLevel());
     }
 
-    // Best route from a location to a shelter.
-    // Returns null if no shelter can be reached.
+    // Best-scoring route to any reachable shelter.
     public Route recommendToNearestShelter(String startId) {
-        return findRoutes(startId, null).poll();
+        return aStar(startId, null);
     }
 
-    // Best route between two specific locations.
-    // Returns null if the destination cannot be reached.
+    // Best-scoring route to a specific location.
     public Route recommendTo(String startId, String destinationId) {
 
         if (!graph.hasLocation(destinationId)) {
@@ -135,26 +131,12 @@ public class RouteRecommender {
                     "Destination location not found.");
         }
 
-        return findRoutes(startId, destinationId).poll();
+        return aStar(startId, destinationId);
     }
 
-    // Every possible route to a shelter, best route first.
-    public ArrayList<Route> rankRoutesToShelters(String startId) {
-
-        PriorityQueue<Route> found = findRoutes(startId, null);
-        ArrayList<Route> ranked = new ArrayList<>();
-
-        while (!found.isEmpty()) {
-            ranked.add(found.poll());
-        }
-
-        return ranked;
-    }
-
-    // Collect every possible route into a PriorityQueue.
-    // destinationId == null means "end at any shelter".
-    private PriorityQueue<Route> findRoutes(
-            String startId, String destinationId) {
+    // A* Search.
+    // If destinationId is null, any shelter is the goal.
+    private Route aStar(String startId, String destinationId) {
 
         ArrayList<Location> places = graph.getLocations();
 
@@ -165,64 +147,166 @@ public class RouteRecommender {
                     "Start location not found.");
         }
 
-        int goal = -1;
+        int size = places.size();
 
-        if (destinationId != null) {
-            goal = indexOf(places, destinationId);
+        boolean[] goals = new boolean[size];
+
+        // Mark the destination or all shelters as goals.
+        for (int i = 0; i < size; i++) {
+
+            if (destinationId != null) {
+                goals[i] = places.get(i).getLocationId()
+                        .equals(destinationId);
+            } else {
+                goals[i] = places.get(i).getLocationType()
+                        == LocationType.SHELTER;
+            }
         }
 
-        // The Comparator puts the lowest score at the front.
-        // If scores tie, the shorter distance wins.
-        PriorityQueue<Route> found = new PriorityQueue<>(
-                (a, b) -> {
-                    int byScore = Double.compare(a.score, b.score);
+        // Calculate estimated remaining road connections.
+        int[] remainingHops = getRemainingHops(places, goals);
 
-                    if (byScore != 0) {
-                        return byScore;
-                    }
+        // Find the minimum accessible road distance.
+        double minimumRoadDistance =
+                getMinimumRoadDistance(places);
 
-                    return Double.compare(a.distanceKm, b.distanceKm);
-                });
+        double[] gScore = new double[size];
+        int[] previous = new int[size];
+        Road[] previousRoad = new Road[size];
 
-        collectRoutes(
-                places,
+        Arrays.fill(gScore, Double.POSITIVE_INFINITY);
+        Arrays.fill(previous, -1);
+
+        // The PriorityQueue explores the lowest fScore first.
+        PriorityQueue<SearchNode> open = new PriorityQueue<>(
+                (a, b) -> Double.compare(a.fScore, b.fScore));
+
+        gScore[start] = 0;
+
+        open.add(new SearchNode(
                 start,
-                goal,
-                new boolean[places.size()],
-                new ArrayList<>(),
                 0,
-                0,
-                "NONE",
-                found);
+                heuristic(start, remainingHops, minimumRoadDistance)));
 
-        return found;
+        while (!open.isEmpty()) {
+
+            SearchNode current = open.poll();
+
+            int currentIndex = current.location;
+
+            // Ignore outdated entries in the PriorityQueue.
+            if (current.gScore > gScore[currentIndex]) {
+                continue;
+            }
+
+            // A* has reached a goal.
+            if (goals[currentIndex]) {
+
+                return buildRoute(
+                        places,
+                        currentIndex,
+                        previous,
+                        previousRoad,
+                        gScore[currentIndex]);
+            }
+
+            String currentId =
+                    places.get(currentIndex).getLocationId();
+
+            // Explore the roads connected to this location.
+            for (Road road : graph.getConnectedRoads(currentId)) {
+
+                // Do not use blocked roads.
+                if (!road.isAccessible()) {
+                    continue;
+                }
+
+                int next = otherEnd(places, road, currentIndex);
+
+                if (next == -1) {
+                    continue;
+                }
+
+                // Actual score from start to the next location.
+                double newG =
+                        gScore[currentIndex] + roadScore(road);
+
+                // Update only if this path is better.
+                if (newG < gScore[next]) {
+
+                    gScore[next] = newG;
+
+                    previous[next] = currentIndex;
+                    previousRoad[next] = road;
+
+                    double h = heuristic(
+                            next,
+                            remainingHops,
+                            minimumRoadDistance);
+
+                    // Estimated total score = actual + estimated remaining.
+                    open.add(new SearchNode(
+                            next,
+                            newG,
+                            newG + h));
+                }
+            }
+        }
+
+        // No reachable destination.
+        return null;
     }
 
-    // DFS with backtracking: try every road, record each route that
-    // reaches the target, then step back and try the next road.
-    private void collectRoutes(
+    // Estimates the remaining route score.
+    //
+    // Minimum number of remaining roads x
+    // minimum accessible road distance.
+    //
+    // This is a lower-bound heuristic because risk weights
+    // are always 1 or greater.
+    private double heuristic(
+            int location,
+            int[] remainingHops,
+            double minimumRoadDistance) {
+
+        if (remainingHops[location] == Integer.MAX_VALUE) {
+            return 0;
+        }
+
+        return remainingHops[location] * minimumRoadDistance;
+    }
+
+    // Calculates the minimum number of accessible road connections
+    // from every location to the nearest goal using BFS.
+    private int[] getRemainingHops(
             ArrayList<Location> places,
-            int current,
-            int goal,
-            boolean[] visited,
-            ArrayList<String> path,
-            double distance,
-            double score,
-            String highestRisk,
-            PriorityQueue<Route> found) {
+            boolean[] goals) {
 
-        visited[current] = true;
-        path.add(places.get(current).getLocationId());
+        int size = places.size();
 
-        if (isTarget(places, current, goal)) {
+        int[] hops = new int[size];
 
-            // Evaluate this route and store it.
-            found.add(new Route(
-                    new ArrayList<>(path), distance, score, highestRisk));
+        Arrays.fill(hops, Integer.MAX_VALUE);
 
-        } else if (path.size() - 1 < MAX_ROADS) {
+        ArrayList<Integer> queue = new ArrayList<>();
 
-            String currentId = places.get(current).getLocationId();
+        // Begin BFS from all goal locations.
+        for (int i = 0; i < size; i++) {
+
+            if (goals[i]) {
+                hops[i] = 0;
+                queue.add(i);
+            }
+        }
+
+        int front = 0;
+
+        while (front < queue.size()) {
+
+            int current = queue.get(front++);
+
+            String currentId =
+                    places.get(current).getLocationId();
 
             for (Road road : graph.getConnectedRoads(currentId)) {
 
@@ -232,56 +316,99 @@ public class RouteRecommender {
 
                 int next = otherEnd(places, road, current);
 
-                if (next == -1 || visited[next]) {
+                if (next == -1 || hops[next] != Integer.MAX_VALUE) {
                     continue;
                 }
 
-                collectRoutes(
-                        places,
-                        next,
-                        goal,
-                        visited,
-                        path,
-                        distance + road.getDistanceKm(),
-                        score + roadScore(road),
-                        higherRisk(highestRisk, road.getRiskLevel()),
-                        found);
+                hops[next] = hops[current] + 1;
+
+                queue.add(next);
             }
         }
 
-        // Backtrack so other routes can use this place.
-        path.remove(path.size() - 1);
-        visited[current] = false;
+        return hops;
     }
 
-    // Is this location where a route should end?
-    private boolean isTarget(
-            ArrayList<Location> places, int index, int goal) {
+    // Finds the smallest distance among accessible roads.
+    private double getMinimumRoadDistance(
+            ArrayList<Location> places) {
 
-        if (goal != -1) {
-            return index == goal;
+        double minimum = Double.POSITIVE_INFINITY;
+
+        for (Location place : places) {
+
+            for (Road road :
+                    graph.getConnectedRoads(place.getLocationId())) {
+
+                if (road.isAccessible()) {
+                    minimum = Math.min(
+                            minimum,
+                            road.getDistanceKm());
+                }
+            }
         }
 
-        return places.get(index).getLocationType()
-                == LocationType.SHELTER;
-    }
-
-    // Return the riskier of two risk levels ("NONE" is the lowest).
-    private String higherRisk(String current, String other) {
-
-        if (current.equals("NONE")
-                || riskWeight(other) > riskWeight(current)) {
-            return other;
+        if (minimum == Double.POSITIVE_INFINITY) {
+            return 0;
         }
 
-        return current;
+        return minimum;
     }
 
-    // Find the opposite endpoint of a road.
+    // Reconstructs the route after A* reaches the destination.
+    private Route buildRoute(
+            ArrayList<Location> places,
+            int goal,
+            int[] previous,
+            Road[] previousRoad,
+            double totalScore) {
+
+        ArrayList<String> path = new ArrayList<>();
+        ArrayList<Road> routeRoads = new ArrayList<>();
+
+        int current = goal;
+
+        while (current != -1) {
+
+            path.add(0, places.get(current).getLocationId());
+
+            if (previousRoad[current] != null) {
+                routeRoads.add(0, previousRoad[current]);
+            }
+
+            current = previous[current];
+        }
+
+        double distance = 0;
+        String highestRisk = "NONE";
+
+        for (Road road : routeRoads) {
+
+            distance += road.getDistanceKm();
+
+            if (highestRisk.equals("NONE")
+                    || riskWeight(road.getRiskLevel())
+                    > riskWeight(highestRisk)) {
+
+                highestRisk = road.getRiskLevel();
+            }
+        }
+
+        return new Route(
+                path,
+                distance,
+                totalScore,
+                highestRisk);
+    }
+
+    // Finds the opposite endpoint of a road.
     private int otherEnd(
-            ArrayList<Location> places, Road road, int current) {
+            ArrayList<Location> places,
+            Road road,
+            int current) {
 
-        String currentId = places.get(current).getLocationId();
+        String currentId =
+                places.get(current).getLocationId();
 
         if (road.getStartLocationId().equals(currentId)) {
             return indexOf(places, road.getEndLocationId());
@@ -290,8 +417,10 @@ public class RouteRecommender {
         return indexOf(places, road.getStartLocationId());
     }
 
-    // Find a location index. Returns -1 if not found.
-    private int indexOf(ArrayList<Location> places, String id) {
+    // Finds a location index.
+    private int indexOf(
+            ArrayList<Location> places,
+            String id) {
 
         if (id == null) {
             return -1;
@@ -307,20 +436,27 @@ public class RouteRecommender {
         return -1;
     }
 
-    // Display a route and its evaluation values.
+    // Displays the recommended route.
     public static void printRoute(Route route) {
 
         if (route == null) {
-            System.out.println("No safe route found.");
+            System.out.println("No route found.");
             return;
         }
 
         System.out.println("Recommended route: "
                 + String.join(" -> ", route.getPath()));
-        System.out.println("Roads used       : " + route.getRoadCount());
+
+        System.out.println("Roads used       : "
+                + route.getRoadCount());
+
         System.out.println("Total distance   : "
-                + String.format("%.1f", route.getDistanceKm()) + " km");
-        System.out.println("Highest risk     : " + route.getHighestRisk());
+                + String.format("%.1f", route.getDistanceKm())
+                + " km");
+
+        System.out.println("Highest risk     : "
+                + route.getHighestRisk());
+
         System.out.println("Route score      : "
                 + String.format("%.1f", route.getScore())
                 + " (lower is better)");
@@ -345,22 +481,17 @@ public class RouteRecommender {
             return;
         }
 
-        RouteRecommender recommender = new RouteRecommender(graph);
+        RouteRecommender recommender =
+                new RouteRecommender(graph);
 
         String[] starts = {"Tipolo", "Paknaan", "Canduman"};
 
         for (String start : starts) {
+
             System.out.println("\n--- From " + start + " ---");
-            printRoute(recommender.recommendToNearestShelter(start));
-        }
 
-        // Show how every possible route from Tipolo was ranked.
-        System.out.println("\n--- All routes from Tipolo, best first ---");
-
-        for (Route route : recommender.rankRoutesToShelters("Tipolo")) {
-            System.out.println(
-                    String.format("%.1f", route.getScore()) + "  "
-                    + String.join(" -> ", route.getPath()));
+            printRoute(
+                    recommender.recommendToNearestShelter(start));
         }
     }
 }
