@@ -1,18 +1,13 @@
-
 package ui;
 
-import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Scanner;
 import algorithms.MergeSort;
 
-import classes.Household;
 import classes.Shelter;
 import classes.ShelterAssignment;
 import services.ShelterService;
 import services.ShelterAssignmentService;
-import services.ShelterIntakeService;
 
 public class ShelterMenu {
 
@@ -27,15 +22,16 @@ public class ShelterMenu {
     private final ShelterService shelterService;
     private final ShelterAssignmentService assignmentService;
 
-public ShelterMenu(
-        Scanner scanner,
-        ShelterService shelterService,
-        ShelterAssignmentService assignmentService) {
+    public ShelterMenu(
+            Scanner scanner,
+            ShelterService shelterService,
+            ShelterAssignmentService assignmentService) {
 
-    this.scanner = scanner;
-    this.shelterService = shelterService;
-    this.assignmentService = assignmentService;
-}
+        this.scanner = scanner;
+        this.shelterService = shelterService;
+        this.assignmentService = assignmentService;
+    }
+
     public void display() {
 
         int choice;
@@ -54,7 +50,8 @@ public ShelterMenu(
             System.out.println("  [07] View Active Assignments");
             System.out.println("  [08] Reverse Latest Assignment");
             System.out.println("  [09] View Assignment Stack");
-            System.out.println("  [10] Sort Shelters by Available Capacity" + RESET);
+            System.out.println("  [10] Sort Shelters by Available Capacity");
+            System.out.println("  [11] Sort Shelters by Current Occupancy (Selection Sort)" + RESET);
 
             System.out.println(GREEN);
             System.out.println("------------------------------------------------");
@@ -109,6 +106,10 @@ public ShelterMenu(
                 case 10:
                     sortSheltersByCapacity();
                     break;
+
+                case 11:
+                    displaySheltersSortedByOccupancy();
+                    break;
                 case 0:
                     System.out.println(GREEN + "\nReturning to Main Menu..." + RESET);
                     break;
@@ -119,6 +120,28 @@ public ShelterMenu(
             }
 
         } while (choice != 0);
+    }
+
+    private void displaySheltersSortedByOccupancy() {
+
+        System.out.println("\n--- SHELTERS SORTED BY CURRENT OCCUPANCY ---");
+        System.out.println("Sorting Algorithm: Selection Sort");
+        System.out.println("Order: Lowest to Highest");
+
+        List<Shelter> sorted = shelterService.getSheltersSortedByOccupancy();
+
+        if (sorted.isEmpty()) {
+            System.out.println("\nNo shelter records found.");
+        } else {
+
+            for (Shelter shelter : sorted) {
+                System.out.println();
+                System.out.println(shelter);
+                System.out.println("------------------------------------------");
+            }
+        }
+
+        pause();
     }
 
     private void addShelter() {

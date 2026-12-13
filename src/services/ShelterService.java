@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import classes.Shelter;
+import algorithms.SelectionSort;
 
 public class ShelterService {
 
@@ -43,6 +44,22 @@ public class ShelterService {
         return null;
     }
 
+    // Get shelters sorted by available slots using Selection Sort
+// Get shelters sorted by current occupancy using Selection Sort
+public List<Shelter> getSheltersSortedByOccupancy() {
+
+    Shelter[] sorted = shelters.toArray(new Shelter[0]);
+
+    SelectionSort.sort(sorted);
+
+    List<Shelter> result = new ArrayList<>();
+
+    for (Shelter shelter : sorted) {
+        result.add(shelter);
+    }
+
+    return result;
+}
     // Display all shelters
     public void displayAllShelters() {
 

@@ -1,6 +1,10 @@
 
 package services;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import algorithms.InsertionSort;
 import classes.MovementRecord;
 import datastructures.CustomLinkedList;
 
@@ -42,5 +46,25 @@ public class MovementHistoryService {
 
     public int getTotalRecords() {
         return movementHistory.size();
+    }
+
+    // Get movement records sorted chronologically using Insertion Sort
+    public List<MovementRecord> getMovementsSortedByDate() {
+
+        List<MovementRecord> sorted =
+                movementHistory.getAllRecords();
+
+        MovementRecord[] records =
+                sorted.toArray(new MovementRecord[0]);
+
+        InsertionSort.sort(records);
+
+        List<MovementRecord> result = new ArrayList<>();
+
+        for (MovementRecord record : records) {
+            result.add(record);
+        }
+
+        return result;
     }
 }
