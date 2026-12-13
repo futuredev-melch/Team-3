@@ -8,6 +8,7 @@ import algorithms.MergeSort;
 import algorithms.QuickSort;
 
 import java.util.Arrays;
+import java.util.Random;
 import java.util.Scanner;
 
 public class SortingComparisonMenu {
@@ -20,8 +21,15 @@ public class SortingComparisonMenu {
     private static final String RESET = "\u001B[0m";
 
     private static final int TRIALS = 5;
+    private static final int WARMUP_RUNS = 1;
+
+    private static final int[] DATASET_SIZES = {100, 500, 1000};
+
+    private static final int MIN_VALUE = 1;
+    private static final int MAX_VALUE = 10000;
 
     private final Scanner scanner;
+    private final Random random = new Random();
 
     public SortingComparisonMenu(Scanner scanner) {
         this.scanner = scanner;
@@ -31,39 +39,57 @@ public class SortingComparisonMenu {
 
         printHeader();
 
-        System.out.println(CYAN + "\n          SORTING ALGORITHM COMPARISON" + RESET);
+        System.out.println(CYAN + "\n          SORTING ALGORITHM BENCHMARK" + RESET);
 
-        System.out.println(WHITE + "\nThis program compares five sorting algorithms.");
-        System.out.println("All algorithms will receive identical datasets.");
-        System.out.println("Each algorithm will run " + TRIALS + " trials." + RESET);
+        System.out.println(WHITE);
+        System.out.println("Algorithms: Bubble, Selection, Insertion, Merge, Quick");
+        System.out.println("Dataset sizes: 100, 500, and 1,000 elements");
+        System.out.println("Input condition: Randomly generated, unsorted integers");
+        System.out.println("Value range: " + MIN_VALUE + " to " + MAX_VALUE);
+        System.out.println("Warm-up runs: " + WARMUP_RUNS);
+        System.out.println("Measured trials: " + TRIALS);
+        System.out.println("Reported time: Median execution time");
+        System.out.println(RESET);
 
-        int size = readPositiveInt("\nEnter number of elements: ");
+        System.out.println(CYAN + "\nStarting benchmark..." + RESET);
 
-        int[] original = new int[size];
+        for (int size : DATASET_SIZES) {
 
-        System.out.println("\nEnter your dataset:");
+            int[] original = generateDataset(size);
 
-        for (int i = 0; i < size; i++) {
-            System.out.print(YELLOW + "Element [" + (i + 1) + "]: " + RESET);
-            original[i] = readInt();
+            System.out.println(GREEN + "\n================================================");
+            System.out.println("             DATASET SIZE: " + size);
+            System.out.println("================================================" + RESET);
+
+            System.out.println(WHITE + "Input Conditions:");
+            System.out.println("Number of elements: " + size);
+            System.out.println("Value range: " + MIN_VALUE + " to " + MAX_VALUE);
+            System.out.println("Input order: Random and unsorted" + RESET);
+
+            compare("Bubble Sort", original, BubbleSort::sort);
+            compare("Selection Sort", original, SelectionSort::sort);
+            compare("Insertion Sort", original, InsertionSort::sort);
+            compare("Merge Sort", original, MergeSort::sort);
+            compare("Quick Sort", original, QuickSort::sort);
         }
 
-        System.out.println(CYAN + "\nOriginal Dataset:" + RESET);
-        System.out.println(Arrays.toString(original));
-
-        System.out.println(CYAN + "\nStarting algorithm comparison..." + RESET);
-
-        compare("Bubble Sort", original, BubbleSort::sort);
-        compare("Selection Sort", original, SelectionSort::sort);
-        compare("Insertion Sort", original, InsertionSort::sort);
-        compare("Merge Sort", original, MergeSort::sort);
-        compare("Quick Sort", original, QuickSort::sort);
-
-        System.out.println(GREEN + "\n------------------------------------------------");
-        System.out.println("             COMPARISON COMPLETED");
-        System.out.println("------------------------------------------------" + RESET);
+        System.out.println(GREEN + "\n================================================");
+        System.out.println("             BENCHMARK COMPLETED");
+        System.out.println("================================================" + RESET);
 
         pause();
+    }
+
+    private int[] generateDataset(int size) {
+
+        int[] dataset = new int[size];
+
+        for (int i = 0; i < size; i++) {
+            dataset[i] = random.nextInt(
+                    MAX_VALUE - MIN_VALUE + 1) + MIN_VALUE;
+        }
+
+        return dataset;
     }
 
     private void compare(
@@ -73,15 +99,21 @@ public class SortingComparisonMenu {
 
         long[] times = new long[TRIALS];
 
-        int[] finalResult = null;
+        int[] expected = Arrays.copyOf(original, original.length);
+        Arrays.sort(expected);
 
-        // Warm-up run to reduce initial JVM overhead.
-        int[] warmup = Arrays.copyOf(original, original.length);
-        sorter.sort(warmup);
+        boolean correct = true;
 
+        // Warm-up run.
+        for (int i = 0; i < WARMUP_RUNS; i++) {
+
+            int[] warmup = Arrays.copyOf(original, original.length);
+            sorter.sort(warmup);
+        }
+
+        // Five measured trials.
         for (int i = 0; i < TRIALS; i++) {
 
-            // Give every trial an identical copy.
             int[] copy = Arrays.copyOf(original, original.length);
 
             long startTime = System.nanoTime();
@@ -92,8 +124,9 @@ public class SortingComparisonMenu {
 
             times[i] = endTime - startTime;
 
-            if (i == 0) {
-                finalResult = Arrays.copyOf(copy, copy.length);
+            // Verify the sorting result.
+            if (!Arrays.equals(copy, expected)) {
+                correct = false;
             }
         }
 
@@ -101,10 +134,13 @@ public class SortingComparisonMenu {
 
         long medianTime = times[TRIALS / 2];
 
-        System.out.println(GREEN + "\n------------------------------------------------" + RESET);
+        System.out.println(GREEN + "\n----------------------------------------------" + RESET);
         System.out.println(WHITE + "Algorithm: " + name + RESET);
-        System.out.println("Sorted Output: " + Arrays.toString(finalResult));
         System.out.println("Median Execution Time: " + medianTime + " ns");
+        System.out.println("Correctness: " +
+                (correct
+                        ? GREEN + "PASSED" + RESET
+                        : RED + "FAILED" + RESET));
     }
 
     private void printHeader() {
@@ -117,38 +153,10 @@ public class SortingComparisonMenu {
         System.out.println(RESET);
     }
 
-    private int readInt() {
-
-        while (!scanner.hasNextInt()) {
-            System.out.print(RED + "Invalid input. Enter an integer: " + RESET);
-            scanner.next();
-        }
-
-        return scanner.nextInt();
-    }
-
-    private int readPositiveInt(String message) {
-
-        int value;
-
-        do {
-            System.out.print(YELLOW + message + RESET);
-            value = readInt();
-
-            if (value <= 0) {
-                System.out.println(RED + "Please enter a number greater than zero." + RESET);
-            }
-
-        } while (value <= 0);
-
-        return value;
-    }
-
     private void pause() {
 
         System.out.print(WHITE + "\nPress Enter to return to Main Menu..." + RESET);
 
-        scanner.nextLine();
         scanner.nextLine();
     }
 

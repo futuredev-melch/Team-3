@@ -40,8 +40,6 @@ public class HouseholdMenu {
             System.out.println("  [05] Remove Household");
             System.out.println("  [06] View Total Households");
             System.out.println("  [07] Household ID Management");
-            System.out.println("  [08] Sort Households by Family Size");
-            System.out.println("  [09] Sort Households by Vulnerable Members");
 
             System.out.println();
             System.out.println(GREEN
@@ -83,15 +81,9 @@ public class HouseholdMenu {
                     break;
 
                 case 7:
-                    HouseholdIDMenu householdIDMenu = new HouseholdIDMenu(scanner);
+                    HouseholdIDMenu householdIDMenu =
+                            new HouseholdIDMenu(scanner);
                     householdIDMenu.display();
-                    break;
-
-                case 8:
-                    displayHouseholdsSortedByFamilySize();
-                    break;
-                case 9:
-                    displayHouseholdsSortedByVulnerableMembers();
                     break;
 
                 case 0:
@@ -106,50 +98,6 @@ public class HouseholdMenu {
         }
     }
 
-    private void displayHouseholdsSortedByFamilySize() {
-
-        System.out.println("\n--- HOUSEHOLDS SORTED BY FAMILY SIZE ---");
-        System.out.println("Sorting Algorithm: Bubble Sort");
-        System.out.println("Order: Largest to Smallest");
-
-        java.util.List<Household> sorted = service.getHouseholdsSortedByFamilySize();
-
-        if (sorted.isEmpty()) {
-            System.out.println("\nNo household records found.");
-        } else {
-
-            for (Household household : sorted) {
-                System.out.println();
-                System.out.println(household);
-                System.out.println("------------------------------------------");
-            }
-        }
-
-        pause();
-    }
-
-    private void displayHouseholdsSortedByVulnerableMembers() {
-
-        System.out.println("\n--- HOUSEHOLDS SORTED BY VULNERABLE MEMBERS ---");
-        System.out.println("Sorting Algorithm: Quick Sort");
-        System.out.println("Order: Highest to Lowest");
-
-        java.util.List<Household> sorted = service.getHouseholdsSortedByVulnerableMembers();
-
-        if (sorted.isEmpty()) {
-            System.out.println("\nNo household records found.");
-        } else {
-
-            for (Household household : sorted) {
-                System.out.println();
-                System.out.println(household);
-                System.out.println("------------------------------------------");
-            }
-        }
-
-        pause();
-    }
-
     private void addHousehold() {
 
         System.out.println("\n--- ADD HOUSEHOLD ---");
@@ -157,7 +105,8 @@ public class HouseholdMenu {
         String householdId = readText("Enter Household ID: ");
         String barangay = readText("Enter Barangay: ");
         int familyMembers = readInt("Enter Number of Family Members: ");
-        int vulnerableMembers = readInt("Enter Number of Vulnerable Members: ");
+        int vulnerableMembers =
+                readInt("Enter Number of Vulnerable Members: ");
         String zoneCode = readText("Enter Fictional Zone Code: ");
         String dataStatus = readText("Enter Data Status: ");
 

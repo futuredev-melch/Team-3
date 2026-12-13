@@ -6,6 +6,7 @@ import java.util.List;
 
 import classes.Shelter;
 import algorithms.SelectionSort;
+import algorithms.MergeSort;
 
 public class ShelterService {
 
@@ -44,22 +45,38 @@ public class ShelterService {
         return null;
     }
 
-    // Get shelters sorted by available slots using Selection Sort
-// Get shelters sorted by current occupancy using Selection Sort
-public List<Shelter> getSheltersSortedByOccupancy() {
+    // Get shelters sorted by current occupancy (lowest to highest)
+    public List<Shelter> getSheltersSortedByOccupancy() {
 
-    Shelter[] sorted = shelters.toArray(new Shelter[0]);
+        Shelter[] sorted = shelters.toArray(new Shelter[0]);
 
-    SelectionSort.sort(sorted);
+        SelectionSort.sort(sorted);
 
-    List<Shelter> result = new ArrayList<>();
+        List<Shelter> result = new ArrayList<>();
 
-    for (Shelter shelter : sorted) {
-        result.add(shelter);
+        for (Shelter shelter : sorted) {
+            result.add(shelter);
+        }
+
+        return result;
     }
 
-    return result;
-}
+    // Get shelters sorted by available capacity (highest to lowest)
+    public List<Shelter> getSheltersSortedByCapacity() {
+
+        Shelter[] sorted = shelters.toArray(new Shelter[0]);
+
+        MergeSort.sort(sorted);
+
+        List<Shelter> result = new ArrayList<>();
+
+        for (Shelter shelter : sorted) {
+            result.add(shelter);
+        }
+
+        return result;
+    }
+
     // Display all shelters
     public void displayAllShelters() {
 

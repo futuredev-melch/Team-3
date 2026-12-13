@@ -9,6 +9,16 @@ import enums.RequestStatus;
 import enums.UrgencyLevel;
 import services.EvacuationRequestService;
 import services.HouseholdService;
+import algorithms.InsertionSort;
+import algorithms.QuickSort;
+import java.util.Arrays;
+import java.util.Comparator;
+
+import algorithms.SequentialSearch;
+import algorithms.BinarySearch;
+
+import java.util.List;
+import algorithms.BubbleSort;
 
 public class EvacuationRequestMenu {
 
@@ -48,6 +58,12 @@ public class EvacuationRequestMenu {
             System.out.println("[02] View Priority Queue");
             System.out.println("[03] Process Next Priority Request");
             System.out.println("[04] View Next Priority Request");
+            System.out.println("[05] Sort All Requests by Request ID (Bubble Sort)");
+            System.out.println("[06] Sort All Requests by Urgency (Insertion Sort)");
+            System.out.println("[07] Sort All Requests by Request ID Descending (Quick Sort)");
+            System.out.println("[08] Search Request by ID (Sequential Search)");
+            System.out.println("[09] Search Request by ID (Iterative Binary Search)");
+            System.out.println("[10] Search Request by ID (Recursive Binary Search)");
 
             System.out.println(GREEN + "----------------------------------------");
             System.out.println(WHITE + "[00] Return to Main Menu");
@@ -76,6 +92,28 @@ public class EvacuationRequestMenu {
                 case 4:
                     viewNextRequest();
                     break;
+                case 5:
+                    sortRequestsById();
+                    break;
+                case 6:
+                    sortRequestsByUrgency();
+                    break;
+
+                case 7:
+                    sortRequestsByIdDescending();
+                    break;
+
+                case 8:
+                    searchRequestSequential();
+                    break;
+
+                case 9:
+                    searchRequestBinaryIterative();
+                    break;
+
+                case 10:
+                    searchRequestBinaryRecursive();
+                    break;
 
                 case 0:
                     System.out.println(GREEN
@@ -89,6 +127,219 @@ public class EvacuationRequestMenu {
             }
 
         } while (choice != 0);
+    }
+
+    private void sortRequestsByIdDescending() {
+
+        System.out.println(CYAN
+                + "\nEVACUATION REQUESTS SORTED BY REQUEST ID"
+                + RESET);
+
+        System.out.println("Sorting Algorithm: Quick Sort");
+        System.out.println("Order: Descending");
+
+        List<EvacuationRequest> requests = requestService.getAllRequests();
+
+        if (requests.isEmpty()) {
+
+            System.out.println(RED
+                    + "\nNo evacuation requests available."
+                    + RESET);
+
+            pause();
+            return;
+        }
+
+        EvacuationRequest[] sortedRequests = requests.toArray(new EvacuationRequest[0]);
+
+        QuickSort.sort(sortedRequests);
+
+        for (EvacuationRequest request : sortedRequests) {
+
+            if (request != null) {
+                System.out.println();
+                System.out.println(request);
+                System.out.println("----------------------------------------");
+            }
+        }
+
+        pause();
+    }
+
+    // Sequential Search for evacuation requests
+    private void searchRequestSequential() {
+
+        System.out.println(CYAN
+                + "\nSEARCH REQUEST - SEQUENTIAL SEARCH"
+                + RESET);
+
+        System.out.print("Enter Request ID: ");
+        String requestId = scanner.nextLine().trim();
+
+        List<EvacuationRequest> requests =
+                requestService.getAllRequests();
+
+        EvacuationRequest[] requestArray =
+                requests.toArray(new EvacuationRequest[0]);
+
+        int index = SequentialSearch.searchRequest(
+                requestArray, requestId);
+
+        displaySearchResult(requestArray, index);
+    }
+
+    // Iterative Binary Search for evacuation requests
+    private void searchRequestBinaryIterative() {
+
+        System.out.println(CYAN
+                + "\nSEARCH REQUEST - ITERATIVE BINARY SEARCH"
+                + RESET);
+
+        System.out.print("Enter Request ID: ");
+        String requestId = scanner.nextLine().trim();
+
+        List<EvacuationRequest> requests =
+                requestService.getAllRequests();
+
+        EvacuationRequest[] requestArray =
+                requests.toArray(new EvacuationRequest[0]);
+
+        // Binary Search requires ascending Request ID order.
+        Arrays.sort(requestArray,
+                Comparator.comparing(
+                        EvacuationRequest::getRequestId,
+                        String.CASE_INSENSITIVE_ORDER));
+
+        int index = BinarySearch.searchRequest(
+                requestArray, requestId);
+
+        displaySearchResult(requestArray, index);
+    }
+
+    // Recursive Binary Search for evacuation requests
+    private void searchRequestBinaryRecursive() {
+
+        System.out.println(CYAN
+                + "\nSEARCH REQUEST - RECURSIVE BINARY SEARCH"
+                + RESET);
+
+        System.out.print("Enter Request ID: ");
+        String requestId = scanner.nextLine().trim();
+
+        List<EvacuationRequest> requests =
+                requestService.getAllRequests();
+
+        EvacuationRequest[] requestArray =
+                requests.toArray(new EvacuationRequest[0]);
+
+        // Binary Search requires ascending Request ID order.
+        Arrays.sort(requestArray,
+                Comparator.comparing(
+                        EvacuationRequest::getRequestId,
+                        String.CASE_INSENSITIVE_ORDER));
+
+        int index = BinarySearch.searchRequestRecursive(
+                requestArray, requestId);
+
+        displaySearchResult(requestArray, index);
+    }
+
+    // Display the search result
+    private void displaySearchResult(
+            EvacuationRequest[] requests,
+            int index) {
+
+        if (index >= 0) {
+
+            System.out.println(GREEN
+                    + "\nEvacuation request found!"
+                    + RESET);
+
+            System.out.println(requests[index]);
+
+        } else {
+
+            System.out.println(RED
+                    + "\nEvacuation request not found."
+                    + RESET);
+        }
+
+        pause();
+    }
+
+    
+    private void sortRequestsByUrgency() {
+
+        System.out.println(CYAN
+                + "\nEVACUATION REQUESTS SORTED BY URGENCY"
+                + RESET);
+
+        System.out.println("Sorting Algorithm: Insertion Sort");
+        System.out.println("Order: CRITICAL to LOW");
+
+        List<EvacuationRequest> requests = requestService.getAllRequests();
+
+        if (requests.isEmpty()) {
+
+            System.out.println(RED
+                    + "\nNo evacuation requests available."
+                    + RESET);
+
+            pause();
+            return;
+        }
+
+        EvacuationRequest[] sortedRequests = requests.toArray(new EvacuationRequest[0]);
+
+        InsertionSort.sort(sortedRequests);
+
+        for (EvacuationRequest request : sortedRequests) {
+
+            if (request != null) {
+                System.out.println();
+                System.out.println(request);
+                System.out.println("----------------------------------------");
+            }
+        }
+
+        pause();
+    }
+
+    private void sortRequestsById() {
+
+        System.out.println(CYAN
+                + "\nEVACUATION REQUESTS SORTED BY REQUEST ID"
+                + RESET);
+
+        System.out.println("Sorting Algorithm: Bubble Sort");
+        System.out.println("Order: Ascending");
+
+        List<EvacuationRequest> requests = requestService.getAllRequests();
+
+        if (requests.isEmpty()) {
+
+            System.out.println(RED
+                    + "\nNo evacuation requests available."
+                    + RESET);
+
+            pause();
+            return;
+        }
+
+        EvacuationRequest[] sortedRequests = requests.toArray(new EvacuationRequest[0]);
+
+        BubbleSort.sort(sortedRequests);
+
+        for (EvacuationRequest request : sortedRequests) {
+
+            if (request != null) {
+                System.out.println();
+                System.out.println(request);
+                System.out.println("----------------------------------------");
+            }
+        }
+
+        pause();
     }
 
     private void createRequest() {

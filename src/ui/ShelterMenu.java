@@ -2,7 +2,10 @@ package ui;
 
 import java.util.List;
 import java.util.Scanner;
-import algorithms.MergeSort;
+import java.util.Arrays;
+import java.util.Comparator;
+import algorithms.SequentialSearch;
+import algorithms.BinarySearch;
 
 import classes.Shelter;
 import classes.ShelterAssignment;
@@ -50,8 +53,11 @@ public class ShelterMenu {
             System.out.println("  [07] View Active Assignments");
             System.out.println("  [08] Reverse Latest Assignment");
             System.out.println("  [09] View Assignment Stack");
-            System.out.println("  [10] Sort Shelters by Available Capacity");
-            System.out.println("  [11] Sort Shelters by Current Occupancy (Selection Sort)" + RESET);
+            System.out.println("  [10] Sort Shelters by Current Occupancy (Selection Sort)");
+            System.out.println("  [11] Sort Shelters by Available Capacity (Merge Sort)");
+            System.out.println("  [12] Search Shelter by ID (Sequential Search)");
+            System.out.println("  [13] Search Shelter by ID (Iterative Binary Search)");
+            System.out.println("  [14] Search Shelter by ID (Recursive Binary Search)" + RESET);
 
             System.out.println(GREEN);
             System.out.println("------------------------------------------------");
@@ -104,11 +110,20 @@ public class ShelterMenu {
                     break;
 
                 case 10:
-                    sortSheltersByCapacity();
+                    displaySheltersSortedByOccupancy();
                     break;
 
                 case 11:
-                    displaySheltersSortedByOccupancy();
+                    displaySheltersSortedByCapacity();
+                    break;
+                case 12:
+                    searchShelterSequential();
+                    break;
+                case 13:
+                    searchShelterBinaryIterative();
+                    break;
+                case 14:
+                    searchShelterBinaryRecursive();
                     break;
                 case 0:
                     System.out.println(GREEN + "\nReturning to Main Menu..." + RESET);
@@ -122,22 +137,117 @@ public class ShelterMenu {
         } while (choice != 0);
     }
 
+    private void searchShelterSequential() {
+        System.out.println(CYAN + "\nSEARCH SHELTER - SEQUENTIAL SEARCH" + RESET);
+        System.out.print("Enter Shelter ID: ");
+
+        String shelterId = scanner.nextLine().trim();
+
+        List<Shelter> shelters = shelterService.getAllShelters();
+        Shelter[] shelterArray = shelters.toArray(new Shelter[0]);
+
+        int index = SequentialSearch.searchShelter(shelterArray, shelterId);
+
+        displayShelterSearchResult(shelterArray, index);
+    }
+
+    private void searchShelterBinaryIterative() {
+        System.out.println(CYAN + "\nSEARCH SHELTER - ITERATIVE BINARY SEARCH" + RESET);
+        System.out.print("Enter Shelter ID: ");
+
+        String shelterId = scanner.nextLine().trim();
+
+        List<Shelter> shelters = shelterService.getAllShelters();
+        Shelter[] shelterArray = shelters.toArray(new Shelter[0]);
+
+        Arrays.sort(shelterArray, Comparator.comparing(
+                Shelter::getShelterId,
+                String.CASE_INSENSITIVE_ORDER));
+
+        int index = BinarySearch.searchShelter(shelterArray, shelterId);
+
+        displayShelterSearchResult(shelterArray, index);
+    }
+
+    private void searchShelterBinaryRecursive() {
+        System.out.println(CYAN + "\nSEARCH SHELTER - RECURSIVE BINARY SEARCH" + RESET);
+        System.out.print("Enter Shelter ID: ");
+
+        String shelterId = scanner.nextLine().trim();
+
+        List<Shelter> shelters = shelterService.getAllShelters();
+        Shelter[] shelterArray = shelters.toArray(new Shelter[0]);
+
+        Arrays.sort(shelterArray, Comparator.comparing(
+                Shelter::getShelterId,
+                String.CASE_INSENSITIVE_ORDER));
+
+        int index = BinarySearch.searchShelterRecursive(shelterArray, shelterId);
+
+        displayShelterSearchResult(shelterArray, index);
+    }
+
+    private void displayShelterSearchResult(Shelter[] shelters, int index) {
+        if (index >= 0) {
+            System.out.println(GREEN + "\nShelter found!" + RESET);
+            System.out.println(shelters[index]);
+        } else {
+            System.out.println(RED + "\nShelter not found." + RESET);
+        }
+
+        pause();
+    }
+
+    // Display shelters sorted by current occupancy
     private void displaySheltersSortedByOccupancy() {
 
-        System.out.println("\n--- SHELTERS SORTED BY CURRENT OCCUPANCY ---");
+        System.out.println(CYAN
+                + "\nSHELTERS SORTED BY CURRENT OCCUPANCY"
+                + RESET);
+
         System.out.println("Sorting Algorithm: Selection Sort");
         System.out.println("Order: Lowest to Highest");
 
         List<Shelter> sorted = shelterService.getSheltersSortedByOccupancy();
 
         if (sorted.isEmpty()) {
-            System.out.println("\nNo shelter records found.");
+            System.out.println(RED
+                    + "\nNo shelter records found."
+                    + RESET);
         } else {
 
             for (Shelter shelter : sorted) {
                 System.out.println();
                 System.out.println(shelter);
-                System.out.println("------------------------------------------");
+                System.out.println("----------------------------------------");
+            }
+        }
+
+        pause();
+    }
+
+    // Display shelters sorted by available capacity
+    private void displaySheltersSortedByCapacity() {
+
+        System.out.println(CYAN
+                + "\nSHELTERS SORTED BY AVAILABLE CAPACITY"
+                + RESET);
+
+        System.out.println("Sorting Algorithm: Merge Sort");
+        System.out.println("Order: Highest to Lowest");
+
+        List<Shelter> sorted = shelterService.getSheltersSortedByCapacity();
+
+        if (sorted.isEmpty()) {
+            System.out.println(RED
+                    + "\nNo shelter records found."
+                    + RESET);
+        } else {
+
+            for (Shelter shelter : sorted) {
+                System.out.println();
+                System.out.println(shelter);
+                System.out.println("----------------------------------------");
             }
         }
 
@@ -379,39 +489,6 @@ public class ShelterMenu {
         } while (value <= 0);
 
         return value;
-    }
-
-    private void sortSheltersByCapacity() {
-
-        List<Shelter> shelters = shelterService.getAllShelters();
-
-        if (shelters.isEmpty()) {
-            System.out.println(RED
-                    + "\nNo shelters available to sort."
-                    + RESET);
-            pause();
-            return;
-        }
-
-        Shelter[] sortedShelters = shelters.toArray(new Shelter[0]);
-
-        // Use the project's own Merge Sort implementation.
-        MergeSort.sort(sortedShelters);
-
-        System.out.println(CYAN
-                + "\nSHELTERS SORTED BY AVAILABLE CAPACITY"
-                + RESET);
-
-        System.out.println(
-                "Order: Highest available capacity to lowest.");
-
-        for (Shelter shelter : sortedShelters) {
-            System.out.println();
-            System.out.println(shelter);
-            System.out.println("--------------------------------");
-        }
-
-        pause();
     }
 
     private Integer readOptionalInteger(String message) {

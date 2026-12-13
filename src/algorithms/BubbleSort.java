@@ -1,11 +1,11 @@
 
 package algorithms;
 
-import classes.Household;
+import classes.EvacuationRequest;
 
 public class BubbleSort {
 
-    // Existing integer Bubble Sort
+    // Bubble Sort for integer arrays (ascending order)
     public static void sort(int[] array) {
 
         if (array == null) {
@@ -36,27 +36,31 @@ public class BubbleSort {
         }
     }
 
-    // Sort households by family size, largest to smallest
-    public static void sort(Household[] array) {
+    // Bubble Sort for evacuation requests (Request ID ascending)
+    public static void sort(EvacuationRequest[] requests) {
 
-        if (array == null) {
+        if (requests == null) {
             throw new IllegalArgumentException("Array cannot be null.");
         }
 
-        int n = array.length;
-
-        for (int i = 0; i < n - 1; i++) {
+        for (int i = 0; i < requests.length - 1; i++) {
 
             boolean swapped = false;
 
-            for (int j = 0; j < n - i - 1; j++) {
+            for (int j = 0; j < requests.length - i - 1; j++) {
 
-                if (array[j].getFamilyMembers()
-                        < array[j + 1].getFamilyMembers()) {
+                if (requests[j] == null || requests[j + 1] == null) {
+                    continue;
+                }
 
-                    Household temp = array[j];
-                    array[j] = array[j + 1];
-                    array[j + 1] = temp;
+                String firstId = requests[j].getRequestId();
+                String secondId = requests[j + 1].getRequestId();
+
+                if (firstId.compareToIgnoreCase(secondId) > 0) {
+
+                    EvacuationRequest temp = requests[j];
+                    requests[j] = requests[j + 1];
+                    requests[j + 1] = temp;
 
                     swapped = true;
                 }
