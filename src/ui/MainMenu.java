@@ -3,6 +3,7 @@ package ui;
 
 import java.util.Scanner;
 import java.io.IOException;
+import data.SampleDataLoader;
 
 import algorithms.EvacuationGraph;
 import algorithms.GraphLoader;
@@ -52,6 +53,19 @@ public class MainMenu {
                 assignmentService,
                 intakeService);
         requestService = new EvacuationRequestService();
+        try {
+    SampleDataLoader.load(
+        "docs/sample-data/sample_households_SIMULATED.csv",
+        "docs/sample-data/sample_shelters_SIMULATED.csv",
+        "docs/sample-data/sample_evacuation_requests_SIMULATED.csv",
+        householdService,
+        shelterService,
+        requestService
+    );
+} catch (IOException | IllegalArgumentException e) {
+    System.out.println("ERROR: Unable to load sample data.");
+    System.out.println("Details: " + e.getMessage());
+}
 
         requestMenu = new EvacuationRequestMenu(
                 scanner,

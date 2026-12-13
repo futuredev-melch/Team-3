@@ -5,8 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import classes.Household;
-import algorithms.BubbleSort;
-import algorithms.QuickSort;
 
 public class HouseholdService {
 
@@ -26,38 +24,6 @@ public class HouseholdService {
 
         households.add(household);
         return true;
-    }
-
-    // Get households sorted by family size using Bubble Sort
-    public List<Household> getHouseholdsSortedByFamilySize() {
-
-        Household[] sorted = households.toArray(new Household[0]);
-
-        BubbleSort.sort(sorted);
-
-        List<Household> result = new ArrayList<>();
-
-        for (Household household : sorted) {
-            result.add(household);
-        }
-
-        return result;
-    }
-
-    // Get households sorted by vulnerable members using Quick Sort
-    public List<Household> getHouseholdsSortedByVulnerableMembers() {
-
-        Household[] sorted = households.toArray(new Household[0]);
-
-        QuickSort.sort(sorted);
-
-        List<Household> result = new ArrayList<>();
-
-        for (Household household : sorted) {
-            result.add(household);
-        }
-
-        return result;
     }
 
     // Find household by ID

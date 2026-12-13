@@ -1,11 +1,12 @@
 
 package algorithms;
 
-import classes.MovementRecord;
+import classes.EvacuationRequest;
+import enums.UrgencyLevel;
 
 public class InsertionSort {
 
-    // Existing integer Insertion Sort
+    // Insertion Sort for integer arrays (ascending order)
     public static void sort(int[] array) {
 
         if (array == null) {
@@ -27,27 +28,48 @@ public class InsertionSort {
         }
     }
 
-    // Sort movement records by date and time, oldest to newest
-    public static void sort(MovementRecord[] array) {
+    // Insertion Sort for evacuation requests (highest urgency first)
+    public static void sort(EvacuationRequest[] requests) {
 
-        if (array == null) {
+        if (requests == null) {
             throw new IllegalArgumentException("Array cannot be null.");
         }
 
-        for (int i = 1; i < array.length; i++) {
+        for (int i = 1; i < requests.length; i++) {
 
-            MovementRecord key = array[i];
+            EvacuationRequest key = requests[i];
             int j = i - 1;
 
-            while (j >= 0 &&
-                    array[j].getMovementTime()
-                            .isAfter(key.getMovementTime())) {
+            while (j >= 0 && requests[j] != null && key != null
+                    && getUrgencyRank(requests[j].getUrgency())
+                    > getUrgencyRank(key.getUrgency())) {
 
-                array[j + 1] = array[j];
+                requests[j + 1] = requests[j];
                 j--;
             }
 
-            array[j + 1] = key;
+            requests[j + 1] = key;
+        }
+    }
+
+    // Assign priority ranks to urgency levels
+    private static int getUrgencyRank(UrgencyLevel urgency) {
+
+        if (urgency == null) {
+            return 5;
+        }
+
+        switch (urgency) {
+            case CRITICAL:
+                return 1;
+            case HIGH:
+                return 2;
+            case MEDIUM:
+                return 3;
+            case LOW:
+                return 4;
+            default:
+                return 5;
         }
     }
 }

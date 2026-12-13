@@ -1,8 +1,10 @@
 
 package services;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.List;
 import java.util.PriorityQueue;
 import java.util.Set;
 
@@ -13,8 +15,10 @@ import enums.UrgencyLevel;
 public class EvacuationRequestService {
 
     private final PriorityQueue<QueueEntry> requestQueue;
+    private final List<EvacuationRequest> allRequests;
     private final Set<String> queuedRequestIds;
     private final Set<String> usedRequestIds;
+
     private long sequenceNumber;
 
     private static class QueueEntry {
@@ -36,8 +40,10 @@ public class EvacuationRequestService {
                 .thenComparingLong(entry -> entry.sequence);
 
         requestQueue = new PriorityQueue<>(comparator);
+        allRequests = new ArrayList<>();
         queuedRequestIds = new HashSet<>();
         usedRequestIds = new HashSet<>();
+
         sequenceNumber = 0;
     }
 
@@ -57,27 +63,39 @@ public class EvacuationRequestService {
         }
     }
 
-public boolean addRequest(EvacuationRequest request) {
-    if (request == null) {
-        return false;
+    public boolean addRequest(EvacuationRequest request) {
+
+        if (request == null) {
+            return false;
+        }
+
+        if (request.getRequestStatus() != RequestStatus.PENDING) {
+            return false;
+        }
+
+        String requestId =
+                request.getRequestId().trim().toLowerCase();
+
+        if (usedRequestIds.contains(requestId)) {
+            return false;
+        }
+
+        requestQueue.offer(
+                new QueueEntry(request, sequenceNumber++));
+
+        allRequests.add(request);
+
+        queuedRequestIds.add(requestId);
+        usedRequestIds.add(requestId);
+
+        return true;
     }
 
-    if (request.getRequestStatus() != RequestStatus.PENDING) {
-        return false;
+    // Returns a separate collection of all registered requests.
+    public List<EvacuationRequest> getAllRequests() {
+        return new ArrayList<>(allRequests);
     }
 
-    String requestId = request.getRequestId().trim().toLowerCase();
-
-    if (usedRequestIds.contains(requestId)) {
-        return false;
-    }
-
-    requestQueue.offer(new QueueEntry(request, sequenceNumber++));
-    queuedRequestIds.add(requestId);
-    usedRequestIds.add(requestId);
-
-    return true;
-}
     public EvacuationRequest processNextRequest() {
 
         QueueEntry entry = requestQueue.poll();
@@ -102,7 +120,8 @@ public boolean addRequest(EvacuationRequest request) {
     public void displayPriorityQueue() {
 
         if (requestQueue.isEmpty()) {
-            System.out.println("No pending requests in the priority queue.");
+            System.out.println(
+                    "No pending requests in the priority queue.");
             return;
         }
 
@@ -113,7 +132,9 @@ public boolean addRequest(EvacuationRequest request) {
         System.out.println("----------------------------------------");
 
         while (!temporaryQueue.isEmpty()) {
+
             QueueEntry entry = temporaryQueue.poll();
+
             System.out.println(entry.request);
             System.out.println("----------------------------------------");
         }
@@ -121,6 +142,10 @@ public boolean addRequest(EvacuationRequest request) {
 
     public int getQueueSize() {
         return requestQueue.size();
+    }
+
+    public int getTotalRequests() {
+        return allRequests.size();
     }
 
     public boolean isEmpty() {

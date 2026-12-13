@@ -5,6 +5,7 @@ import classes.Shelter;
 
 public class SelectionSort {
 
+    // Selection Sort for integer arrays (ascending order)
     public static void sort(int[] array) {
 
         if (array == null) {
@@ -30,8 +31,7 @@ public class SelectionSort {
         }
     }
 
-    // Sort shelters by current occupancy, lowest to highest.
-    // Unknown occupancy values are placed last.
+    // Selection Sort for shelters (occupancy: lowest to highest)
     public static void sort(Shelter[] array) {
 
         if (array == null) {
@@ -49,6 +49,7 @@ public class SelectionSort {
                 Integer current = array[j].getCurrentOccupancy();
                 Integer minimum = array[minimumIndex].getCurrentOccupancy();
 
+                // Place unknown occupancy values last.
                 if (current != null &&
                         (minimum == null || current < minimum)) {
 

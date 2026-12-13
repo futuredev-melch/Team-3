@@ -1,7 +1,6 @@
 
 package ui;
 
-import java.util.List;
 import java.util.Scanner;
 
 import classes.MovementRecord;
@@ -33,7 +32,7 @@ public class MovementHistoryMenu {
             System.out.println();
             System.out.println(GREEN
                     + "--------------------------------------------------");
-            System.out.println("|                 MOVEMENT HISTORY                  |");
+            System.out.println("|                 MOVEMENT HISTORY                |");
             System.out.println("--------------------------------------------------"
                     + RESET);
 
@@ -43,7 +42,6 @@ public class MovementHistoryMenu {
             System.out.println("  [04] Search by Movement ID");
             System.out.println("  [05] Remove Movement Record");
             System.out.println("  [06] View Total Records");
-            System.out.println("  [07] Sort Movement History by Date");
 
             System.out.println();
             System.out.println(GREEN
@@ -113,9 +111,6 @@ public class MovementHistoryMenu {
                     pause();
                     break;
 
-                    case 7:
-    displaySortedMovementHistory();
-    break;
                 case 0:
                     back = true;
                     break;
@@ -128,28 +123,6 @@ public class MovementHistoryMenu {
         }
     }
 
-    private void displaySortedMovementHistory() {
-
-    System.out.println("\n--- CHRONOLOGICAL MOVEMENT HISTORY ---");
-    System.out.println("Sorting Algorithm: Insertion Sort");
-    System.out.println("Order: Oldest to Newest");
-
-    List<MovementRecord> sorted =
-            service.getMovementsSortedByDate();
-
-    if (sorted.isEmpty()) {
-        System.out.println("\nNo movement records found.");
-    } else {
-
-        for (MovementRecord record : sorted) {
-            System.out.println();
-            System.out.println(record);
-            System.out.println("------------------------------------------");
-        }
-    }
-
-    pause();
-}
     private void addMovementRecord() {
 
         System.out.println("\n--- ADD MOVEMENT RECORD ---");
