@@ -10,8 +10,6 @@ import java.util.ArrayList;
 public class EvacuationGraph {
 
     private ArrayList<Location> locations = new ArrayList<>();
-
-    // roads.get(i) contains roads connected to locations.get(i).
     private ArrayList<ArrayList<Road>> roads = new ArrayList<>();
 
     // Add a location to the graph.
@@ -47,6 +45,14 @@ public class EvacuationGraph {
                     "Location not found.");
         }
 
+        // Prevent adding the same road twice.
+        for (Road existing : roads.get(start)) {
+            if (existing.getRoadId().equals(road.getRoadId())) {
+                throw new IllegalArgumentException(
+                        "Duplicate road.");
+            }
+        }
+
         roads.get(start).add(road);
         roads.get(end).add(road);
     }
@@ -56,7 +62,49 @@ public class EvacuationGraph {
         return findIndex(locationId) != -1;
     }
 
-    // BFS: Visit nearest locations first using a queue.
+    // Retrieve all locations.
+    public ArrayList<Location> getLocations() {
+        return new ArrayList<>(locations);
+    }
+
+    // Retrieve one location using its ID.
+    public Location getLocation(String locationId) {
+
+        int index = findIndex(locationId);
+
+        if (index == -1) {
+            return null;
+        }
+
+        return locations.get(index);
+    }
+
+    // Retrieve roads connected to a location.
+    public ArrayList<Road> getConnectedRoads(String locationId) {
+
+        int index = findIndex(locationId);
+
+        if (index == -1) {
+            throw new IllegalArgumentException(
+                    "Location not found.");
+        }
+
+        return new ArrayList<>(roads.get(index));
+    }
+
+    // Count unique roads.
+    public int getRoadCount() {
+
+        int count = 0;
+
+        for (ArrayList<Road> connected : roads) {
+            count += connected.size();
+        }
+
+        return count / 2;
+    }
+
+    // BFS: Visit locations level by level using a queue.
     public ArrayList<String> bfs(String startId) {
 
         int first = findIndex(startId);
@@ -80,8 +128,7 @@ public class EvacuationGraph {
 
             int current = queue[front++];
 
-            order.add(
-                    locations.get(current).getLocationId());
+            order.add(locations.get(current).getLocationId());
 
             for (Road road : roads.get(current)) {
 
@@ -125,8 +172,7 @@ public class EvacuationGraph {
 
         visited[current] = true;
 
-        order.add(
-                locations.get(current).getLocationId());
+        order.add(locations.get(current).getLocationId());
 
         for (Road road : roads.get(current)) {
 
@@ -253,6 +299,11 @@ public class EvacuationGraph {
         System.out.println("========== GRAPH TEST ==========");
 
         graph.printMap();
+
+        System.out.println("Locations: " + graph.getLocations().size());
+        System.out.println("Roads: " + graph.getRoadCount());
+        System.out.println("Umapad: " + graph.getLocation("Umapad").getLocationId());
+        System.out.println("Umapad connections: " + graph.getConnectedRoads("Umapad").size());
 
         System.out.println("BFS: " + graph.bfs("Umapad"));
         System.out.println("DFS: " + graph.dfs("Umapad"));
