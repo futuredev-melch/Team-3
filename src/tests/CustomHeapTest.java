@@ -1,99 +1,142 @@
 
 package tests;
 
+import classes.Household;
 import datastructures.CustomHeap;
 
 public class CustomHeapTest {
 
     private static int testsPassed = 0;
+    private static int testsFailed = 0;
 
     public static void main(String[] args) {
 
         testInsertion();
         testPeek();
         testExtractionOrder();
-        testDuplicateValues();
-        testNegativeValues();
+        testEqualPriority();
         testEmptyHeap();
         testClear();
+        testInvalidInsertion();
 
         System.out.println("\n==================================");
         System.out.println("CUSTOM HEAP TEST RESULTS");
         System.out.println("Tests passed: " + testsPassed);
+        System.out.println("Tests failed: " + testsFailed);
         System.out.println("==================================");
+    }
+
+    private static Household createHousehold(
+            String id, int vulnerableMembers) {
+
+        return new Household(
+                id,
+                "Umapad",
+                5,
+                vulnerableMembers,
+                "ZONE-01",
+                "SIMULATED"
+        );
     }
 
     private static void testInsertion() {
 
         CustomHeap heap = new CustomHeap();
 
-        heap.insert(40);
-        heap.insert(20);
-        heap.insert(60);
-        heap.insert(10);
-        heap.insert(80);
+        heap.insert(createHousehold("HH-001", 1), 1);
+        heap.insert(createHousehold("HH-002", 3), 3);
+        heap.insert(createHousehold("HH-003", 2), 2);
 
-        check(heap.size() == 5, "Insertion and size");
+        check(heap.size() == 3,
+                "Household insertion and size");
     }
 
     private static void testPeek() {
 
         CustomHeap heap = new CustomHeap();
 
-        heap.insert(40);
-        heap.insert(80);
-        heap.insert(20);
+        heap.insert(createHousehold("HH-001", 1), 1);
+        heap.insert(createHousehold("HH-002", 4), 4);
+        heap.insert(createHousehold("HH-003", 2), 2);
 
-        check(heap.peek() == 80, "Peek maximum value");
-        check(heap.size() == 3, "Peek does not remove element");
+        CustomHeap.HouseholdPriority highest = heap.peek();
+
+        check(highest != null
+                        && highest.getHousehold()
+                                .getHouseholdId().equals("HH-002")
+                        && highest.getPriority() == 4,
+                "Peek highest-priority household");
+
+        check(heap.size() == 3,
+                "Peek does not remove household");
     }
 
     private static void testExtractionOrder() {
 
         CustomHeap heap = new CustomHeap();
 
-        int[] values = {40, 20, 60, 10, 80};
+        heap.insert(createHousehold("HH-001", 1), 1);
+        heap.insert(createHousehold("HH-002", 3), 3);
+        heap.insert(createHousehold("HH-003", 2), 2);
+        heap.insert(createHousehold("HH-004", 5), 5);
 
-        for (int value : values) {
-            heap.insert(value);
-        }
-
-        int[] expected = {80, 60, 40, 20, 10};
+        String[] expected = {
+            "HH-004",
+            "HH-002",
+            "HH-003",
+            "HH-001"
+        };
 
         boolean correct = true;
 
-        for (int value : expected) {
-            if (heap.extractMax() != value) {
+        for (String expectedId : expected) {
+
+            CustomHeap.HouseholdPriority entry =
+                    heap.extractMax();
+
+            if (entry == null
+                    || !entry.getHousehold()
+                            .getHouseholdId().equals(expectedId)) {
                 correct = false;
                 break;
             }
         }
 
-        check(correct, "Maximum extraction order");
+        check(correct,
+                "Maximum priority extraction order");
     }
 
-    private static void testDuplicateValues() {
+    private static void testEqualPriority() {
 
         CustomHeap heap = new CustomHeap();
 
-        heap.insert(50);
-        heap.insert(50);
-        heap.insert(30);
+        heap.insert(createHousehold("HH-003", 2), 2);
+        heap.insert(createHousehold("HH-001", 2), 2);
+        heap.insert(createHousehold("HH-002", 2), 2);
 
-        check(heap.extractMax() == 50
-                && heap.extractMax() == 50,
-                "Duplicate values");
-    }
+        String[] expected = {
+            "HH-001",
+            "HH-002",
+            "HH-003"
+        };
 
-    private static void testNegativeValues() {
+        boolean correct = true;
 
-        CustomHeap heap = new CustomHeap();
+        for (String expectedId : expected) {
 
-        heap.insert(-10);
-        heap.insert(-30);
-        heap.insert(-5);
+            CustomHeap.HouseholdPriority entry =
+                    heap.extractMax();
 
-        check(heap.peek() == -5, "Negative values");
+            if (entry == null
+                    || !entry.getHousehold()
+                            .getHouseholdId().equals(expectedId)) {
+                correct = false;
+                break;
+            }
+        }
+
+        check(correct,
+                "Equal priority alphabetical tie-breaking");
     }
 
     private static void testEmptyHeap() {
@@ -101,8 +144,8 @@ public class CustomHeapTest {
         CustomHeap heap = new CustomHeap();
 
         check(heap.isEmpty()
-                && heap.peek() == null
-                && heap.extractMax() == null,
+                        && heap.peek() == null
+                        && heap.extractMax() == null,
                 "Empty heap behavior");
     }
 
@@ -110,8 +153,8 @@ public class CustomHeapTest {
 
         CustomHeap heap = new CustomHeap();
 
-        heap.insert(10);
-        heap.insert(20);
+        heap.insert(createHousehold("HH-001", 1), 1);
+        heap.insert(createHousehold("HH-002", 2), 2);
 
         heap.clear();
 
@@ -119,12 +162,37 @@ public class CustomHeapTest {
                 "Clear heap");
     }
 
-    private static void check(boolean condition, String testName) {
+    private static void testInvalidInsertion() {
+
+        CustomHeap heap = new CustomHeap();
+
+        boolean nullRejected = false;
+        boolean negativeRejected = false;
+
+        try {
+            heap.insert(null, 1);
+        } catch (IllegalArgumentException e) {
+            nullRejected = true;
+        }
+
+        try {
+            heap.insert(createHousehold("HH-001", 1), -1);
+        } catch (IllegalArgumentException e) {
+            negativeRejected = true;
+        }
+
+        check(nullRejected && negativeRejected,
+                "Reject invalid household insertion");
+    }
+
+    private static void check(
+            boolean condition, String testName) {
 
         if (condition) {
             testsPassed++;
             System.out.println("[PASS] " + testName);
         } else {
+            testsFailed++;
             System.out.println("[FAIL] " + testName);
         }
     }

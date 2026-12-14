@@ -37,9 +37,10 @@ public class ShelterIntakeMenu {
             System.out.println(RESET);
 
             System.out.println(WHITE + "[01] Add Household to Intake Queue");
-            System.out.println("[02] Process Next Household");
+            System.out.println("[02] Process Next Household (FIFO)");
             System.out.println("[03] View Shelter Intake Queue");
             System.out.println("[04] View Intake Queue Status");
+            System.out.println("[05] View Households by Priority (Max Heap)");
             System.out.println(GREEN + "----------------------------------------");
             System.out.println(WHITE + "[00] Return to Shelter Management");
             System.out.println(GREEN + "----------------------------------------" + RESET);
@@ -65,6 +66,14 @@ public class ShelterIntakeMenu {
 
                 case 4:
                     displayIntakeQueueStatus();
+                    break;
+
+                case 5:
+                    System.out.println(
+                            CYAN + "\nHOUSEHOLD PRIORITY RANKING" + RESET);
+
+                    intakeService.displayHouseholdsByPriority();
+                    pause();
                     break;
 
                 case 0:
@@ -107,7 +116,7 @@ public class ShelterIntakeMenu {
 
     private void processNextHousehold() {
 
-        System.out.println(CYAN + "\nPROCESS NEXT HOUSEHOLD" + RESET);
+        System.out.println(CYAN + "\nPROCESS NEXT HOUSEHOLD (FIFO)" + RESET);
 
         Household household = intakeService.processNextHousehold();
 

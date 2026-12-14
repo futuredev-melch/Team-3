@@ -3,9 +3,12 @@ package services;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.ArrayList;
+import java.util.List;
 
 import classes.Household;
 import datastructures.CustomQueue;
+import datastructures.CustomHeap;
 
 public class ShelterIntakeService {
 
@@ -78,6 +81,74 @@ public class ShelterIntakeService {
     // Display all households waiting for intake
     public void displayIntakeQueue() {
         intakeQueue.display();
+    }
+
+    // Display households ranked using Custom Max Heap
+    public void displayHouseholdsByPriority() {
+
+        if (intakeQueue.isEmpty()) {
+            System.out.println("\nNo households are waiting for intake.");
+            return;
+        }
+
+        CustomHeap priorityHeap = new CustomHeap();
+        List<Household> temporaryList = new ArrayList<>();
+
+        // Temporarily retrieve households from FIFO queue
+        while (!intakeQueue.isEmpty()) {
+
+            Household household = intakeQueue.dequeue();
+
+            temporaryList.add(household);
+
+            // Number of vulnerable members is the priority score
+            priorityHeap.insert(
+                    household,
+                    household.getVulnerableMembers());
+        }
+
+        // Restore original FIFO queue order
+        for (Household household : temporaryList) {
+            intakeQueue.enqueue(household);
+        }
+
+        // Display priority ranking
+        System.out.println("\n========== HOUSEHOLD PRIORITY RANKING ==========");
+
+        System.out.printf(
+                "%-6s %-16s %-22s %-10s%n",
+                "Rank",
+                "Household ID",
+                "Vulnerable Members",
+                "Priority");
+
+        System.out.println(
+                "----------------------------------------------------------");
+
+        int rank = 1;
+
+        while (!priorityHeap.isEmpty()) {
+
+            CustomHeap.HouseholdPriority entry =
+                    priorityHeap.extractMax();
+
+            Household household = entry.getHousehold();
+
+            System.out.printf(
+                    "%-6d %-16s %-22d %-10d%n",
+                    rank,
+                    household.getHouseholdId(),
+                    household.getVulnerableMembers(),
+                    entry.getPriority());
+
+            rank++;
+        }
+
+        System.out.println(
+                "==========================================================");
+
+        System.out.println(
+                "Note: Higher vulnerable-member counts receive higher priority.");
     }
 
     // Get current queue size
