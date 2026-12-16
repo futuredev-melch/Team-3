@@ -61,9 +61,7 @@ The test cases included checks for:
 
 The project was compiled using:
 
-```bash
-rm -rf out && mkdir out
-find src -name "*.java" -print0 | xargs -0 javac -d out
+## 6. Screenshots
 <img width="2048" height="1287" alt="c04a1f18-0020-47a2-933d-7b54041cd111" src="https://github.com/user-attachments/assets/733bea29-68b4-4cfb-b38d-ecc8320a545e" />![Uploading customqueue.jpg…]()
 <img width="2048" height="1289" alt="insertionsort1" src="https://github.com/user-attachments/assets/2f46e552-4eb1-458f-9919-b7d90874abc1" />
 <img width="2048" height="1289" alt="insertionsort" src="https://github.com/user-attachments/assets/71848f70-af65-4d85-b37e-8ed4bf52df16" />
@@ -71,5 +69,10 @@ find src -name "*.java" -print0 | xargs -0 javac -d out
 <img width="2048" height="1285" alt="quicksorttest" src="https://github.com/user-attachments/assets/caf195ab-a3d7-40ce-a6ce-9b4687194468" />
 <img width="2048" height="1289" alt="selectionsorttest1" src="https://github.com/user-attachments/assets/e49e2d98-23bf-4bcb-82f5-856d85143d89" />
 <img width="2048" height="1289" alt="selectionsorttest" src="https://github.com/user-attachments/assets/aff97955-279c-4252-8483-7737b117d9eb" />
+
+```bash
+rm -rf out && mkdir out
+find src -name "*.java" -print0 | xargs -0 javac -d out
+
 
 
