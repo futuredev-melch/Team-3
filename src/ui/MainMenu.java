@@ -186,7 +186,7 @@ public class MainMenu {
         System.out.println("--------------------------------------------------");
         System.out.println(RESET);
 
-        System.out.println(WHITE + "  [01] Household Management");
+        System.out.println(GREEN + "  [01] Household Management");
         System.out.println("  [02] Evacuation Requests");
         System.out.println("  [03] Shelter Management");
         System.out.println("  [04] Movement History");

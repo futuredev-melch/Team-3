@@ -59,7 +59,7 @@ public class EvacuationRequestMenu {
             System.out.println("[03] Process Next Priority Request");
             System.out.println("[04] View Next Priority Request");
             System.out.println("[05] Sort All Requests by Request ID (Bubble Sort)");
-            System.out.println("[06] Sort All Requests by Urgency (Insertion Sort)");
+            System.out.println("[06] Sort All Request1s by Urgency (Insertion Sort)");
             System.out.println("[07] Sort All Requests by Request ID Descending (Quick Sort)");
             System.out.println("[08] Search Request by ID (Sequential Search)");
             System.out.println("[09] Search Request by ID (Iterative Binary Search)");
